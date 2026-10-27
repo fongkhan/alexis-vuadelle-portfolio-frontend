@@ -44,6 +44,9 @@ const seoImage = getMediaUrl(homePage?.meta?.image) ?? undefined;
   enableParallax={homePage?.siteEnableParallax || false}
   parallaxRate={homePage?.siteParallaxRate ?? 20}
   overlayOpacity={homePage?.siteBackgroundOverlayOpacity ?? 80}
+  animationPreset={homePage?.animationPreset || "dynamic"}
+  enableCardTilt={homePage?.enableCardTilt ?? true}
+  enableScrollProgress={homePage?.enableScrollProgress ?? true}
 >
   <Header />
 
@@ -59,7 +62,11 @@ const seoImage = getMediaUrl(homePage?.meta?.image) ?? undefined;
     />
 
     <!-- 2. Projects Section -->
-    <ProjectsSection title={homePage?.projectsTitle} projects={projects} />
+    <ProjectsSection
+      title={homePage?.projectsTitle}
+      subtitle={homePage?.projectsSubtitle}
+      projects={projects}
+    />
 
     <!-- 3. Career / About Section -->
     <CareerSection

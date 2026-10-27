@@ -5,24 +5,33 @@ import type { Project } from "../lib/api";
 interface Props {
   projects: Project[];
   title?: string;
+  subtitle?: string;
 }
 
-const { projects, title } = Astro.props;
+const { projects, title, subtitle } = Astro.props;
 ---
 
 <section id="projects" class="section-container relative py-24 scroll-mt-32">
-  <div class="reveal-content mb-16 text-center" style="animation-delay: 100ms;">
+  <div class="mb-16 text-center" data-animate="fade-up" style="animation-delay: 100ms;">
     <h2
       class="text-4xl md:text-5xl font-heading font-black tracking-tight text-text mb-4"
     >
       {title || "Projets"}
     </h2>
-    <div class="h-1 w-24 bg-primary mx-auto mt-6 rounded-full"></div>
+    {
+      subtitle && (
+        <p class="text-lg font-body text-text-muted">
+          {subtitle}
+        </p>
+      )
+    }
+    <div class="section-divider h-1 w-24 bg-primary mx-auto mt-6 rounded-full"></div>
   </div>
 
   <div
-    class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12 reveal-content"
-    style="animation-delay: 300ms;"
+    class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12"
+    data-stagger="120"
+    data-stagger-delay="150"
   >
     {
       projects && projects.length > 0 ? (
@@ -36,7 +45,10 @@ const { projects, title } = Astro.props;
           />
         ))
       ) : (
-        <div class="col-span-full py-20 text-center glass rounded-2xl">
+        <div
+          class="col-span-full py-20 text-center glass rounded-2xl"
+          data-animate="fade-up"
+        >
           <p class="text-text-muted font-body">
             Aucun projet trouvé. Connectez-vous à Payload CMS pour créer votre
             premier projet!

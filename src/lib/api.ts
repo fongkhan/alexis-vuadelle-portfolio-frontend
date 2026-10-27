@@ -56,6 +56,9 @@ export interface HomePageData {
   siteEnableParallax?: boolean;
   siteParallaxRate?: number;
   siteBackgroundOverlayOpacity?: number;
+  animationPreset?: 'dynamic' | 'smooth' | 'playful' | 'minimal';
+  enableCardTilt?: boolean;
+  enableScrollProgress?: boolean;
   meta?: {
     title?: string | null;
     description?: string | null;

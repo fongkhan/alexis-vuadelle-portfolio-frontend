@@ -12,31 +12,35 @@ const { profile } = Astro.props;
   id="contact"
   class="section-container relative min-h-[50vh] flex flex-col justify-center items-center text-center scroll-mt-32"
 >
-  <div class="reveal-content mb-10" style="animation-delay: 100ms;">
+  <div class="mb-10" data-animate="fade-up" style="animation-delay: 100ms;">
     <h2
       class="text-4xl md:text-5xl font-heading font-black tracking-tight text-text mb-4"
     >
       Contactez-moi
     </h2>
-    <div class="h-1 w-24 bg-primary mx-auto mt-6 rounded-full"></div>
+    <div class="section-divider h-1 w-24 bg-primary mx-auto mt-6 rounded-full"></div>
   </div>
 
   <div
-    class="reveal-content max-w-2xl mx-auto glass rounded-3xl p-8 md:p-12 w-full"
-    style="animation-delay: 300ms;"
+    data-animate="zoom-in"
+    data-tilt
+    data-tilt-max="3"
+    class="tilt-card max-w-2xl mx-auto glass rounded-3xl p-8 md:p-12 w-full overflow-hidden"
+    style="animation-delay: 250ms;"
   >
-    <p class="font-body text-text-muted mb-8 text-lg">
+    <div class="tilt-spotlight" aria-hidden="true"></div>
+    <p class="font-body text-text-muted mb-8 text-lg relative z-10">
       Je suis actuellement disponible pour des projets freelance en one-shot. Je
       suis apte à vous conseiller sur vos projets et à vous aider à les
       réaliser. N'hésitez pas à me contacter.
     </p>
 
-    <div class="flex flex-wrap justify-center gap-6">
+    <div class="flex flex-wrap justify-center gap-6 relative z-10">
       {
         profile?.email && (
           <a
             href={`mailto:${profile.email}`}
-            class="px-8 py-4 rounded-full bg-primary hover:bg-primary/90 text-white font-semibold transition-all hover:scale-105 active:scale-95 flex items-center gap-2 shadow-[0_0_20px_rgba(139,92,246,0.3)]"
+            class="btn-shimmer px-8 py-4 rounded-full bg-primary hover:bg-primary/90 text-white font-semibold transition-all hover:scale-105 active:scale-95 flex items-center gap-2 shadow-[0_0_20px_rgba(139,92,246,0.3)]"
           >
             <svg
               class="w-5 h-5"

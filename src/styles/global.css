@@ -19,20 +19,42 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   *::selection {
     @apply bg-primary/20 text-text;
   }
-  
+
   /* A11y Focus Rings for Keyboard Navigators */
   a:focus-visible, button:focus-visible {
     @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background rounded-sm;
   }
+
   body {
     @apply bg-background text-text font-body antialiased min-h-screen;
-    background-image: 
+    background-image:
       radial-gradient(circle at top right, rgba(139, 92, 246, 0.08), transparent 40%),
       radial-gradient(circle at bottom left, rgba(236, 72, 153, 0.06), transparent 40%);
     background-attachment: fixed;
+    --anim-duration: 0.85s;
+    --anim-easing: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  body[data-anim-preset="smooth"] {
+    --anim-duration: 0.75s;
+    --anim-easing: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  body[data-anim-preset="playful"] {
+    --anim-duration: 0.9s;
+    --anim-easing: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  body[data-anim-preset="minimal"] {
+    --anim-duration: 0.45s;
+    --anim-easing: ease-out;
   }
 }
 
@@ -44,39 +66,223 @@
     @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary;
   }
   .card-hover {
-    @apply transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_40px_-15px_rgba(139,92,246,0.15)] hover:border-primary/30;
+    @apply transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_40px_-15px_rgba(139,92,246,0.18)] hover:border-primary/30;
   }
   .section-container {
     @apply py-12 md:py-20 px-6 md:px-12 xl:px-0 max-w-6xl mx-auto;
   }
 }
 
-/* Template Custom Animations */
-.reveal-content {
+/* ==========================================================================
+   Scroll Reveal Animation System (.reveal-content & [data-animate])
+   Supports: fade-up, fade-down, fade-left, fade-right, zoom-in, blur-in, flip-up
+   ========================================================================== */
+
+.reveal-content,
+[data-animate] {
   opacity: 0;
-  transform: translateY(20px);
-  animation: revealIn 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  will-change: opacity, transform, filter;
+  animation-duration: var(--anim-duration, 0.85s);
+  animation-timing-function: var(--anim-easing, cubic-bezier(0.16, 1, 0.3, 1));
+  animation-fill-mode: forwards;
+  animation-play-state: paused;
 }
 
-@keyframes revealIn {
+.reveal-content,
+[data-animate="fade-up"] {
+  transform: translateY(28px);
+  animation-name: revealFadeUp;
+}
+
+body[data-anim-preset="dynamic"] .reveal-content,
+body[data-anim-preset="dynamic"] [data-animate="fade-up"] {
+  transform: translateY(28px) scale(0.98);
+  filter: blur(6px);
+  animation-name: revealDynamicUp;
+}
+
+body[data-anim-preset="minimal"] .reveal-content,
+body[data-anim-preset="minimal"] [data-animate] {
+  transform: translateY(10px) !important;
+  filter: none !important;
+  animation-name: revealFadeUp !important;
+}
+
+[data-animate="fade-down"] {
+  transform: translateY(-28px);
+  animation-name: revealFadeDown;
+}
+
+[data-animate="fade-left"] {
+  transform: translateX(36px);
+  animation-name: revealFadeHorizontal;
+}
+
+[data-animate="fade-right"] {
+  transform: translateX(-36px);
+  animation-name: revealFadeHorizontal;
+}
+
+[data-animate="zoom-in"] {
+  transform: scale(0.88);
+  filter: blur(4px);
+  animation-name: revealZoomIn;
+}
+
+[data-animate="blur-in"] {
+  transform: translateY(16px) scale(0.96);
+  filter: blur(10px);
+  animation-name: revealBlurIn;
+}
+
+[data-animate="flip-up"] {
+  transform: perspective(900px) rotateX(18deg) translateY(28px);
+  transform-origin: bottom center;
+  animation-name: revealFlipUp;
+}
+
+@keyframes revealFadeUp {
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
-.balloon-float {
+@keyframes revealDynamicUp {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes revealFadeDown {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes revealFadeHorizontal {
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes revealZoomIn {
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes revealBlurIn {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes revealFlipUp {
+  to {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg) translateY(0);
+  }
+}
+
+/* ==========================================================================
+   Interactive & Decorative Micro-Animations
+   ========================================================================== */
+
+/* Gentle floating motion for Hero profile image */
+.animate-float {
   will-change: transform;
-  animation: floating-balloon 8s ease-in-out infinite;
+  animation: heroFloat 6s ease-in-out infinite;
 }
 
-@keyframes floating-balloon {
-  0% { transform: translate(0, 0) rotate(0deg); }
-  33% { transform: translate(3px, -8px) rotate(1deg); }
-  66% { transform: translate(-3px, -4px) rotate(-1deg); }
-  100% { transform: translate(0, 0) rotate(0deg); }
+@keyframes heroFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(2deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(0deg);
+  }
 }
 
+/* Shimmer sweep effect on primary CTA buttons */
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.28),
+    transparent
+  );
+  transform: skewX(-20deg);
+  transition: left 0.65s ease;
+  pointer-events: none;
+}
+
+.btn-shimmer:hover::after {
+  left: 140%;
+}
+
+/* Animated section divider bar */
+.section-divider {
+  transform-origin: center;
+  animation: expandBar 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes expandBar {
+  from {
+    transform: scaleX(0.3);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+/* 3D Tilt Card & Cursor Spotlight Glow */
+.tilt-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.tilt-spotlight {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+    420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(124, 58, 237, 0.12),
+    transparent 60%
+  );
+}
+
+.tilt-card:hover .tilt-spotlight {
+  opacity: 1;
+}
+
+/* Floating Background Blobs */
 .animate-blob {
   animation: blob 10s infinite;
 }
@@ -94,4 +300,21 @@
   33% { transform: translate(30px, -50px) scale(1.1); }
   66% { transform: translate(-20px, 20px) scale(0.9); }
   100% { transform: translate(0px, 0px) scale(1); }
+}
+
+/* Accessibility: Respect user reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal-content,
+  [data-animate],
+  .animate-float,
+  .animate-blob,
+  .section-divider {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
 }

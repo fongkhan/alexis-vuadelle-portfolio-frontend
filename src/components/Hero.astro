@@ -18,7 +18,8 @@ const { headline, bio, profilePicture, profile, cvUrl } = Astro.props;
   class="min-h-screen flex flex-col md:flex-row items-center justify-center md:justify-between section-container gap-12 pt-16 md:pt-40 lg:pt-48 pb-24 scroll-mt-24"
 >
   <div
-    class="mt-15 md:mt-0 flex-1 text-center md:text-left relative z-10 w-full max-w-2xl reveal-content"
+    class="mt-15 md:mt-0 flex-1 text-center md:text-left relative z-10 w-full max-w-2xl"
+    data-animate="fade-right"
     style="animation-delay: 100ms;"
   >
     <div
@@ -49,7 +50,7 @@ const { headline, bio, profilePicture, profile, cvUrl } = Astro.props;
     >
       <a
         href="#projects"
-        class="px-6 py-4 bg-primary text-white rounded-full font-body font-medium transition-all hover:scale-105 active:scale-95 shadow-[0_0_25px_rgba(139,92,246,0.5)] text-center text-base"
+        class="btn-shimmer px-6 py-4 bg-primary text-white rounded-full font-body font-medium transition-all hover:scale-105 active:scale-95 shadow-[0_0_25px_rgba(139,92,246,0.5)] text-center text-base"
       >
         Découvrir mes projets
       </a>
@@ -93,25 +94,28 @@ const { headline, bio, profilePicture, profile, cvUrl } = Astro.props;
   </div>
 
   <div
-    class="flex-1 w-full flex justify-center md:justify-end reveal-content relative z-10 mt-8 md:mt-0"
-    style="animation-delay: 300ms;"
+    class="flex-1 w-full flex justify-center md:justify-end relative z-10 mt-8 md:mt-0"
+    data-animate="zoom-in"
+    style="animation-delay: 250ms;"
   >
-    {
-      profilePicture ? (
-        <div class="relative w-52 h-52 sm:w-80 sm:h-80 lg:w-[450px] lg:h-[450px] rounded-[3rem] overflow-hidden glass shadow-2xl rotate-3 hover:rotate-0 transition-transform duration-500 border-8 border-white/50">
-          <img
-            src={profilePicture}
-            alt="Profile"
-            width="450"
-            height="450"
-            loading="eager"
-            fetchpriority="high"
-            class="w-full h-full object-cover scale-105"
-          />
-        </div>
-      ) : (
-        <div class="relative w-56 h-56 sm:w-80 sm:h-80 lg:w-[450px] lg:h-[450px] rounded-[3rem] border-8 border-white/50 shadow-2xl bg-gradient-to-br from-primary to-secondary rotate-3 hover:rotate-0 transition-transform duration-500" />
-      )
-    }
+    <div class="animate-float">
+      {
+        profilePicture ? (
+          <div class="relative w-52 h-52 sm:w-80 sm:h-80 lg:w-[450px] lg:h-[450px] rounded-[3rem] overflow-hidden glass shadow-2xl rotate-3 hover:rotate-0 transition-transform duration-500 border-8 border-white/50">
+            <img
+              src={profilePicture}
+              alt="Profile"
+              width="450"
+              height="450"
+              loading="eager"
+              fetchpriority="high"
+              class="w-full h-full object-cover scale-105"
+            />
+          </div>
+        ) : (
+          <div class="relative w-56 h-56 sm:w-80 sm:h-80 lg:w-[450px] lg:h-[450px] rounded-[3rem] border-8 border-white/50 shadow-2xl bg-gradient-to-br from-primary to-secondary rotate-3 hover:rotate-0 transition-transform duration-500" />
+        )
+      }
+    </div>
   </div>
 </section>

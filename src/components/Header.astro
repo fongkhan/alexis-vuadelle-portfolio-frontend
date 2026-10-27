@@ -4,6 +4,7 @@
 
 <header
   id="navbar-island"
+  data-animate="fade-down"
   class="fixed top-6 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 flex flex-col items-center justify-between px-6 sm:px-8 py-3 sm:py-4 rounded-[2rem] glass border border-slate-200/50 shadow-[0_8px_30px_rgb(0,0,0,0.06)] w-[90%] sm:w-auto max-w-5xl"
 >
   <div class="flex items-center justify-between w-full gap-8 md:gap-16">
@@ -13,18 +14,48 @@
     >
       <span class="text-text">Alexis</span><span class="text-primary">.dev</span>
     </a>
-    
+
     <!-- Desktop Nav -->
-    <nav class="hidden md:flex gap-6 lg:gap-8 items-center">
-      <a href="/#home" class="text-sm font-medium text-text-muted hover:text-text transition-colors whitespace-nowrap">Accueil</a>
-      <a href="/#projects" class="text-sm font-medium text-text-muted hover:text-text transition-colors whitespace-nowrap">Projets</a>
-      <a href="/#career" class="text-sm font-medium text-text-muted hover:text-text transition-colors whitespace-nowrap">À propos</a>
-      <a href="/#contact" class="px-5 py-2.5 rounded-full bg-primary hover:bg-primary/90 text-white text-sm font-medium transition-all hover:scale-105 active:scale-95 shadow-[0_0_15px_rgba(139,92,246,0.3)] ml-2 whitespace-nowrap">Contactez-moi</a>
+    <nav class="hidden md:flex gap-6 lg:gap-8 items-center" aria-label="Navigation principale">
+      <a
+        href="/#home"
+        data-nav-section="home"
+        class="nav-link relative text-sm font-medium text-text-muted hover:text-text transition-colors whitespace-nowrap py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-primary after:rounded-full after:scale-x-0 after:origin-center after:transition-transform after:duration-300"
+      >
+        Accueil
+      </a>
+      <a
+        href="/#projects"
+        data-nav-section="projects"
+        class="nav-link relative text-sm font-medium text-text-muted hover:text-text transition-colors whitespace-nowrap py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-primary after:rounded-full after:scale-x-0 after:origin-center after:transition-transform after:duration-300"
+      >
+        Projets
+      </a>
+      <a
+        href="/#career"
+        data-nav-section="career"
+        class="nav-link relative text-sm font-medium text-text-muted hover:text-text transition-colors whitespace-nowrap py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-primary after:rounded-full after:scale-x-0 after:origin-center after:transition-transform after:duration-300"
+      >
+        À propos
+      </a>
+      <a
+        href="/#contact"
+        class="btn-shimmer px-5 py-2.5 rounded-full bg-primary hover:bg-primary/90 text-white text-sm font-medium transition-all hover:scale-105 active:scale-95 shadow-[0_0_15px_rgba(139,92,246,0.3)] ml-2 whitespace-nowrap"
+      >
+        Contactez-moi
+      </a>
     </nav>
 
     <!-- Mobile Hamburger Button -->
-    <button id="mobile-menu-btn" class="md:hidden text-text p-2 -mr-2 focus:outline-none" aria-label="Toggle Menu">
-      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <button
+      id="mobile-menu-btn"
+      type="button"
+      class="md:hidden text-text p-2 -mr-2 focus:outline-none"
+      aria-label="Ouvrir le menu de navigation"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path id="hamburger-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
         <path id="close-icon" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
       </svg>
@@ -32,37 +63,95 @@
   </div>
 
   <!-- Mobile Dropdown Nav -->
-  <nav id="mobile-menu" class="hidden flex-col gap-6 w-full pt-6 pb-4 md:hidden border-t border-slate-200/50 mt-4 text-center">
+  <nav
+    id="mobile-menu"
+    aria-label="Menu mobile"
+    class="hidden flex-col gap-6 w-full pt-6 pb-4 md:hidden border-t border-slate-200/50 mt-4 text-center"
+  >
     <a href="/#home" class="mobile-link text-base font-medium text-text-muted hover:text-text transition-colors block">Accueil</a>
     <a href="/#projects" class="mobile-link text-base font-medium text-text-muted hover:text-text transition-colors block">Projets</a>
     <a href="/#career" class="mobile-link text-base font-medium text-text-muted hover:text-text transition-colors block">À propos</a>
-    <a href="/#contact" class="mobile-link mt-2 mx-auto max-w-fit px-8 py-3 rounded-full bg-primary text-white text-sm font-medium shadow-[0_0_15px_rgba(139,92,246,0.3)]">Contactez-moi</a>
+    <a href="/#contact" class="mobile-link btn-shimmer mt-2 mx-auto max-w-fit px-8 py-3 rounded-full bg-primary text-white text-sm font-medium shadow-[0_0_15px_rgba(139,92,246,0.3)]">Contactez-moi</a>
   </nav>
 </header>
 
 <script>
-  // Mobile Menu Logic
-  const btn = document.getElementById('mobile-menu-btn');
-  const menu = document.getElementById('mobile-menu');
-  const hamburgerIcon = document.getElementById('hamburger-icon');
-  const closeIcon = document.getElementById('close-icon');
-  const mobileLinks = document.querySelectorAll('.mobile-link');
+  let navCleanup: (() => void) | null = null;
 
-  function toggleMenu() {
-    menu?.classList.toggle('hidden');
-    menu?.classList.toggle('flex');
-    hamburgerIcon?.classList.toggle('hidden');
-    document.getElementById('close-icon')?.classList.toggle('hidden');
+  function initHeader() {
+    if (navCleanup) {
+      navCleanup();
+      navCleanup = null;
+    }
+
+    const btn = document.getElementById("mobile-menu-btn");
+    const menu = document.getElementById("mobile-menu");
+    const hamburgerIcon = document.getElementById("hamburger-icon");
+    const closeIcon = document.getElementById("close-icon");
+    const mobileLinks = document.querySelectorAll(".mobile-link");
+
+    function setMenuOpen(isOpen: boolean) {
+      if (!menu || !btn) return;
+      menu.classList.toggle("hidden", !isOpen);
+      menu.classList.toggle("flex", isOpen);
+      hamburgerIcon?.classList.toggle("hidden", isOpen);
+      closeIcon?.classList.toggle("hidden", !isOpen);
+      btn.setAttribute("aria-expanded", String(isOpen));
+    }
+
+    function toggleMenu() {
+      const isCurrentlyOpen = !menu?.classList.contains("hidden");
+      setMenuOpen(!isCurrentlyOpen);
+    }
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !menu?.classList.contains("hidden")) {
+        setMenuOpen(false);
+        btn?.focus();
+      }
+    };
+
+    btn?.addEventListener("click", toggleMenu);
+    document.addEventListener("keydown", onKeyDown);
+
+    mobileLinks.forEach((link) => {
+      link.addEventListener("click", () => setMenuOpen(false));
+    });
+
+    // Active section highlight in desktop navbar
+    const sections = document.querySelectorAll<HTMLElement>("section[id]");
+    const navLinks = document.querySelectorAll<HTMLElement>("[data-nav-section]");
+    let sectionObserver: IntersectionObserver | null = null;
+
+    if (sections.length > 0 && navLinks.length > 0) {
+      sectionObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const id = entry.target.getAttribute("id");
+              navLinks.forEach((link) => {
+                const isActive = link.getAttribute("data-nav-section") === id;
+                link.classList.toggle("text-primary", isActive);
+                link.classList.toggle("text-text-muted", !isActive);
+                link.classList.toggle("after:scale-x-100", isActive);
+                link.classList.toggle("after:scale-x-0", !isActive);
+              });
+            }
+          });
+        },
+        { rootMargin: "-35% 0px -55% 0px" }
+      );
+
+      sections.forEach((sec) => sectionObserver?.observe(sec));
+    }
+
+    navCleanup = () => {
+      btn?.removeEventListener("click", toggleMenu);
+      document.removeEventListener("keydown", onKeyDown);
+      sectionObserver?.disconnect();
+    };
   }
 
-  btn?.addEventListener('click', toggleMenu);
-
-  // Close menu when clicking a link
-  mobileLinks.forEach(link => {
-    link.addEventListener('click', () => {
-      if (!menu?.classList.contains('hidden')) {
-        toggleMenu();
-      }
-    });
-  });
+  document.addEventListener("DOMContentLoaded", initHeader);
+  document.addEventListener("astro:page-load", initHeader);
 </script>

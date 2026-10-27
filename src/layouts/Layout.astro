@@ -1,5 +1,6 @@
 ---
 import { SEO } from 'astro-seo';
+import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 
 interface Props {
@@ -10,16 +11,22 @@ interface Props {
   enableParallax?: boolean;
   parallaxRate?: number;
   overlayOpacity?: number;
+  animationPreset?: 'dynamic' | 'smooth' | 'playful' | 'minimal';
+  enableCardTilt?: boolean;
+  enableScrollProgress?: boolean;
 }
 
-const { 
-  title, 
+const {
+  title,
   description = "A portfolio showcasing development and side projects.",
   metaImage = "https://alexis-vuadelle.com/favicon.svg",
   backgroundImage,
   enableParallax = false,
   parallaxRate = 20,
   overlayOpacity = 80,
+  animationPreset = 'dynamic',
+  enableCardTilt = true,
+  enableScrollProgress = true,
 } = Astro.props;
 
 const hasBackground = !!backgroundImage;
@@ -33,14 +40,14 @@ const overlayPercent = Math.min(Math.max(overlayOpacity, 0), 100) / 100;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
-    
+
     <!-- GEO Targeting for France -->
     <meta name="geo.region" content="FR" />
     <meta name="geo.placename" content="France" />
-    
+
     <!-- Preconnect to CMS for faster image loading -->
     <link rel="preconnect" href="https://cms.alexis-vuadelle.com" crossorigin />
-    
+
     <SEO
       title={title}
       description={description}
@@ -53,29 +60,39 @@ const overlayPercent = Math.min(Math.max(overlayOpacity, 0), 100) / 100;
         optional: {
           locale: "fr_FR",
           localeAlternate: ["en_US"],
-        }
+        },
       }}
       twitter={{
         card: "summary_large_image",
         title: title,
         description: description,
-        image: metaImage
+        image: metaImage,
       }}
       extend={{
-        link: [{ rel: "alternate", hreflang: "en", href: "https://alexis-vuadelle.com/en" }]
+        link: [{ rel: "alternate", hreflang: "en", href: "https://alexis-vuadelle.com/en" }],
       }}
     />
+    <ClientRouter />
   </head>
-  <style is:global>
-    html {
-      scroll-behavior: smooth;
+  <body
+    data-anim-preset={animationPreset}
+    data-card-tilt={enableCardTilt ? "true" : "false"}
+  >
+    <!-- Top Scroll Progress Bar -->
+    {
+      enableScrollProgress && (
+        <div
+          id="scroll-progress-bar"
+          aria-hidden="true"
+          class="fixed top-0 left-0 right-0 h-1 z-[60] origin-left scale-x-0 bg-gradient-to-r from-primary via-secondary to-primary pointer-events-none transition-transform duration-75 ease-out"
+        />
+      )
     }
-  </style>
-  <body>
+
     <!-- Global Background -->
     {hasBackground ? (
       <div class="fixed inset-0 overflow-hidden pointer-events-none -z-20" aria-hidden="true">
-        <div 
+        <div
           id="global-bg-layer"
           class="absolute inset-0 bg-cover bg-center bg-no-repeat will-change-transform"
           style={`background-image: url('${backgroundImage}');`}
@@ -83,7 +100,7 @@ const overlayPercent = Math.min(Math.max(overlayOpacity, 0), 100) / 100;
           data-parallax-mode="global"
         />
         <!-- White overlay for readability -->
-        <div 
+        <div
           class="absolute inset-0"
           style={`background-color: rgba(255, 255, 255, ${overlayPercent});`}
         />
@@ -100,16 +117,33 @@ const overlayPercent = Math.min(Math.max(overlayOpacity, 0), 100) / 100;
     <slot />
 
     <script>
-      let scrollCleanup: (() => void) | null = null;
+      let cleanupEffects: (() => void) | null = null;
 
       function initPageEffects() {
-        if (scrollCleanup) {
-          scrollCleanup();
-          scrollCleanup = null;
+        if (cleanupEffects) {
+          cleanupEffects();
+          cleanupEffects = null;
         }
 
-        // 1. IntersectionObserver for reveal-content animations
-        const revealElements = document.querySelectorAll<HTMLElement>(".reveal-content");
+        const cleanups: Array<() => void> = [];
+
+        // 1. Automatic Staggering on [data-stagger] containers
+        const staggerContainers = document.querySelectorAll<HTMLElement>("[data-stagger]");
+        staggerContainers.forEach((container) => {
+          const stepMs = parseInt(container.getAttribute("data-stagger") || "100", 10);
+          const baseDelayMs = parseInt(container.getAttribute("data-stagger-delay") || "0", 10);
+          Array.from(container.children).forEach((child, index) => {
+            const el = child as HTMLElement;
+            if (!el.style.animationDelay) {
+              el.style.animationDelay = `${baseDelayMs + index * stepMs}ms`;
+            }
+          });
+        });
+
+        // 2. IntersectionObserver for .reveal-content and [data-animate]
+        const revealElements = document.querySelectorAll<HTMLElement>(
+          ".reveal-content, [data-animate]"
+        );
         if (revealElements.length > 0) {
           const observer = new IntersectionObserver(
             (entries) => {
@@ -120,65 +154,113 @@ const overlayPercent = Math.min(Math.max(overlayOpacity, 0), 100) / 100;
                 }
               });
             },
-            { threshold: 0.1, rootMargin: "0px 0px -50px 0px" }
+            { threshold: 0.1, rootMargin: "0px 0px -40px 0px" }
           );
 
           revealElements.forEach((el) => {
             el.style.animationPlayState = "paused";
             observer.observe(el);
           });
+
+          cleanups.push(() => observer.disconnect());
         }
 
-        // 2. Unified Parallax Engine (handles both global and section backgrounds in a single rAF loop)
+        // 3. Interactive 3D Card Tilt & Cursor Spotlight Glow
+        const cardTiltEnabled = document.body.getAttribute("data-card-tilt") !== "false";
+        const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const hasFinePointer = window.matchMedia("(pointer: fine)").matches;
+
+        if (cardTiltEnabled && !prefersReducedMotion && hasFinePointer) {
+          const tiltCards = document.querySelectorAll<HTMLElement>("[data-tilt]");
+          tiltCards.forEach((card) => {
+            const maxTilt = parseFloat(card.getAttribute("data-tilt-max") || "6");
+
+            const onMouseMove = (e: MouseEvent) => {
+              const rect = card.getBoundingClientRect();
+              const x = e.clientX - rect.left;
+              const y = e.clientY - rect.top;
+              const centerX = rect.width / 2;
+              const centerY = rect.height / 2;
+
+              const rotateX = ((y - centerY) / centerY) * -maxTilt;
+              const rotateY = ((x - centerX) / centerX) * maxTilt;
+
+              card.style.setProperty("--mouse-x", `${x}px`);
+              card.style.setProperty("--mouse-y", `${y}px`);
+              card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-6px)`;
+            };
+
+            const onMouseLeave = () => {
+              card.style.transform = "";
+            };
+
+            card.addEventListener("mousemove", onMouseMove, { passive: true });
+            card.addEventListener("mouseleave", onMouseLeave, { passive: true });
+            cleanups.push(() => {
+              card.removeEventListener("mousemove", onMouseMove);
+              card.removeEventListener("mouseleave", onMouseLeave);
+            });
+          });
+        }
+
+        // 4. Unified Scroll Engine (Parallax layers + Scroll Progress Bar)
         const parallaxLayers = Array.from(
           document.querySelectorAll<HTMLElement>("[data-parallax]")
         );
-        if (!parallaxLayers.length) return;
+        const progressBar = document.getElementById("scroll-progress-bar");
 
-        let ticking = false;
+        if (parallaxLayers.length > 0 || progressBar) {
+          let ticking = false;
 
-        function updateParallax() {
-          const windowHeight = window.innerHeight;
-          const scrollY = window.scrollY || window.pageYOffset;
-          const maxScroll = Math.max(1, document.body.scrollHeight - windowHeight);
+          function updateOnScroll() {
+            const windowHeight = window.innerHeight;
+            const scrollY = window.scrollY || window.pageYOffset;
+            const maxScroll = Math.max(1, document.documentElement.scrollHeight - windowHeight);
+            const globalProgress = Math.max(0, Math.min(1, scrollY / maxScroll));
 
-          for (const layer of parallaxLayers) {
-            const rateAttr = layer.getAttribute("data-parallax");
-            if (!rateAttr) continue;
+            if (progressBar) {
+              progressBar.style.transform = `scaleX(${globalProgress})`;
+            }
 
-            const rate = parseFloat(rateAttr) / 100;
-            const scale = 1 + rate * 0.5;
-            const mode = layer.getAttribute("data-parallax-mode");
+            for (const layer of parallaxLayers) {
+              const rateAttr = layer.getAttribute("data-parallax");
+              if (!rateAttr) continue;
 
-            if (mode === "global") {
-              const maxTranslate = windowHeight * ((scale - 1) / 2);
-              const progress = Math.max(0, Math.min(1, scrollY / maxScroll));
-              const translateY = maxTranslate - progress * maxTranslate * 2;
-              layer.style.transform = `translateY(${translateY}px) scale(${scale})`;
-            } else {
-              const section = layer.closest("section");
-              if (!section) continue;
-              const rect = section.getBoundingClientRect();
-              const maxTranslate = rect.height * ((scale - 1) / 2);
-              const totalTravel = windowHeight + rect.height;
-              const progress = Math.max(0, Math.min(1, (windowHeight - rect.top) / totalTravel));
-              const translateY = maxTranslate - progress * maxTranslate * 2;
-              layer.style.transform = `translateY(${translateY}px) scale(${scale})`;
+              const rate = parseFloat(rateAttr) / 100;
+              const scale = 1 + rate * 0.5;
+              const mode = layer.getAttribute("data-parallax-mode");
+
+              if (mode === "global") {
+                const maxTranslate = windowHeight * ((scale - 1) / 2);
+                const translateY = maxTranslate - globalProgress * maxTranslate * 2;
+                layer.style.transform = `translateY(${translateY}px) scale(${scale})`;
+              } else {
+                const section = layer.closest("section");
+                if (!section) continue;
+                const rect = section.getBoundingClientRect();
+                const maxTranslate = rect.height * ((scale - 1) / 2);
+                const totalTravel = windowHeight + rect.height;
+                const progress = Math.max(0, Math.min(1, (windowHeight - rect.top) / totalTravel));
+                const translateY = maxTranslate - progress * maxTranslate * 2;
+                layer.style.transform = `translateY(${translateY}px) scale(${scale})`;
+              }
+            }
+            ticking = false;
+          }
+
+          function onScroll() {
+            if (!ticking) {
+              window.requestAnimationFrame(updateOnScroll);
+              ticking = true;
             }
           }
-          ticking = false;
+
+          updateOnScroll();
+          window.addEventListener("scroll", onScroll, { passive: true });
+          cleanups.push(() => window.removeEventListener("scroll", onScroll));
         }
 
-        function onScroll() {
-          if (!ticking) {
-            window.requestAnimationFrame(updateParallax);
-            ticking = true;
-          }
-        }
-
-        updateParallax();
-        window.addEventListener("scroll", onScroll, { passive: true });
-        scrollCleanup = () => window.removeEventListener("scroll", onScroll);
+        cleanupEffects = () => cleanups.forEach((fn) => fn());
       }
 
       document.addEventListener("DOMContentLoaded", initPageEffects);

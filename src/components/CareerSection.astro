@@ -51,7 +51,7 @@ const overlayPercent = Math.min(Math.max(overlayOpacity, 0), 100) / 100;
     )
   }
 
-  <div class="reveal-content mb-12 text-center" style="animation-delay: 100ms;">
+  <div class="mb-12 text-center" data-animate="fade-up" style="animation-delay: 100ms;">
     <h2
       class="text-4xl md:text-5xl font-heading font-black tracking-tight mb-4 text-text"
     >
@@ -60,17 +60,18 @@ const overlayPercent = Math.min(Math.max(overlayOpacity, 0), 100) / 100;
     <p class="text-lg font-body text-text-muted">
       {subtitle || "A propos de moi"}
     </p>
-    <div class="h-1 w-24 mx-auto mt-6 rounded-full bg-primary" />
+    <div class="section-divider h-1 w-24 mx-auto mt-6 rounded-full bg-primary" />
   </div>
 
   <div
+    data-animate="blur-in"
     class:list={[
-      "rounded-3xl p-8 md:p-12 reveal-content max-w-4xl mx-auto",
+      "rounded-3xl p-8 md:p-12 max-w-4xl mx-auto",
       hasBackground
         ? "bg-white/60 backdrop-blur-sm border border-slate-200/50 shadow-xl"
         : "glass",
     ]}
-    style="animation-delay: 300ms;"
+    style="animation-delay: 250ms;"
   >
     <!-- Render the HTML generated from Payload's Lexical Rich Text -->
     <div

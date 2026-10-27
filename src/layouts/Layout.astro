@@ -32,17 +32,14 @@ const overlayPercent = Math.min(Math.max(overlayOpacity, 0), 100) / 100;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    
-    <!-- Next 2 lines handle prefetching strategy defined in astro.config.mjs -->
     <meta name="generator" content={Astro.generator} />
     
     <!-- GEO Targeting for France -->
     <meta name="geo.region" content="FR" />
     <meta name="geo.placename" content="France" />
     
-    <!-- Preconnect to font + CMS origins for faster resource loading -->
     <!-- Preconnect to CMS for faster image loading -->
-    <link rel="preconnect" href="https://cms.alexis-vuadelle.com" crossorigin>
+    <link rel="preconnect" href="https://cms.alexis-vuadelle.com" crossorigin />
     
     <SEO
       title={title}
@@ -77,12 +74,13 @@ const overlayPercent = Math.min(Math.max(overlayOpacity, 0), 100) / 100;
   <body>
     <!-- Global Background -->
     {hasBackground ? (
-      <div class="fixed inset-0 overflow-hidden pointer-events-none -z-20">
+      <div class="fixed inset-0 overflow-hidden pointer-events-none -z-20" aria-hidden="true">
         <div 
           id="global-bg-layer"
           class="absolute inset-0 bg-cover bg-center bg-no-repeat will-change-transform"
           style={`background-image: url('${backgroundImage}');`}
           data-parallax={enableParallax ? String(parallaxRate) : undefined}
+          data-parallax-mode="global"
         />
         <!-- White overlay for readability -->
         <div 
@@ -92,7 +90,7 @@ const overlayPercent = Math.min(Math.max(overlayOpacity, 0), 100) / 100;
       </div>
     ) : (
       <!-- Fallback Global Animated Background Floating Blobs -->
-      <div class="fixed inset-0 overflow-hidden pointer-events-none -z-20">
+      <div class="fixed inset-0 overflow-hidden pointer-events-none -z-20" aria-hidden="true">
         <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-primary/20 rounded-full mix-blend-multiply filter blur-[100px] opacity-70 animate-blob"></div>
         <div class="absolute top-[20%] right-[-10%] w-[30rem] h-[30rem] bg-secondary/20 rounded-full mix-blend-multiply filter blur-[120px] opacity-70 animate-blob animation-delay-2000"></div>
         <div class="absolute bottom-[-20%] left-[20%] w-[40rem] h-[40rem] bg-purple-300/20 rounded-full mix-blend-multiply filter blur-[150px] opacity-70 animate-blob animation-delay-4000"></div>
@@ -101,51 +99,90 @@ const overlayPercent = Math.min(Math.max(overlayOpacity, 0), 100) / 100;
 
     <slot />
 
-    {hasBackground && enableParallax && (
-      <script>
-        function setupGlobalParallax() {
-          const bgLayer = document.getElementById('global-bg-layer');
-          if (!bgLayer) return;
-          
-          const rateAttr = bgLayer.getAttribute('data-parallax');
-          if (!rateAttr) return;
-          
-          const rate = parseFloat(rateAttr) / 100;
-          const scale = 1 + (rate * 0.5);
-          
-          let ticking = false;
-          
-          function onScroll() {
-            if (!ticking) {
-              window.requestAnimationFrame(() => {
-                const windowHeight = window.innerHeight;
-                // Maximum possible translation without showing edges
-                const maxTranslate = windowHeight * ((scale - 1) / 2);
-                
-                // Calculate scroll progress from 0 (top of page) to 1 (bottom of page)
-                const scrollY = window.scrollY || window.pageYOffset;
-                const maxScroll = Math.max(1, document.body.scrollHeight - windowHeight);
-                let progress = scrollY / maxScroll;
-                progress = Math.max(0, Math.min(1, progress));
-                
-                // Map progress (0 to 1) to translateY (+maxTranslate to -maxTranslate)
-                // This means when at the top, the image is pushed down. As you scroll, it moves up.
-                const translateY = maxTranslate - (progress * maxTranslate * 2);
-                
-                bgLayer.style.transform = `translateY(${translateY}px) scale(${scale})`;
-                ticking = false;
-              });
-              ticking = true;
-            }
-          }
+    <script>
+      let scrollCleanup: (() => void) | null = null;
 
-          onScroll();
-          window.addEventListener('scroll', onScroll, { passive: true });
+      function initPageEffects() {
+        if (scrollCleanup) {
+          scrollCleanup();
+          scrollCleanup = null;
         }
 
-        document.addEventListener("DOMContentLoaded", setupGlobalParallax);
-        document.addEventListener("astro:page-load", setupGlobalParallax);
-      </script>
-    )}
+        // 1. IntersectionObserver for reveal-content animations
+        const revealElements = document.querySelectorAll<HTMLElement>(".reveal-content");
+        if (revealElements.length > 0) {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  (entry.target as HTMLElement).style.animationPlayState = "running";
+                  observer.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.1, rootMargin: "0px 0px -50px 0px" }
+          );
+
+          revealElements.forEach((el) => {
+            el.style.animationPlayState = "paused";
+            observer.observe(el);
+          });
+        }
+
+        // 2. Unified Parallax Engine (handles both global and section backgrounds in a single rAF loop)
+        const parallaxLayers = Array.from(
+          document.querySelectorAll<HTMLElement>("[data-parallax]")
+        );
+        if (!parallaxLayers.length) return;
+
+        let ticking = false;
+
+        function updateParallax() {
+          const windowHeight = window.innerHeight;
+          const scrollY = window.scrollY || window.pageYOffset;
+          const maxScroll = Math.max(1, document.body.scrollHeight - windowHeight);
+
+          for (const layer of parallaxLayers) {
+            const rateAttr = layer.getAttribute("data-parallax");
+            if (!rateAttr) continue;
+
+            const rate = parseFloat(rateAttr) / 100;
+            const scale = 1 + rate * 0.5;
+            const mode = layer.getAttribute("data-parallax-mode");
+
+            if (mode === "global") {
+              const maxTranslate = windowHeight * ((scale - 1) / 2);
+              const progress = Math.max(0, Math.min(1, scrollY / maxScroll));
+              const translateY = maxTranslate - progress * maxTranslate * 2;
+              layer.style.transform = `translateY(${translateY}px) scale(${scale})`;
+            } else {
+              const section = layer.closest("section");
+              if (!section) continue;
+              const rect = section.getBoundingClientRect();
+              const maxTranslate = rect.height * ((scale - 1) / 2);
+              const totalTravel = windowHeight + rect.height;
+              const progress = Math.max(0, Math.min(1, (windowHeight - rect.top) / totalTravel));
+              const translateY = maxTranslate - progress * maxTranslate * 2;
+              layer.style.transform = `translateY(${translateY}px) scale(${scale})`;
+            }
+          }
+          ticking = false;
+        }
+
+        function onScroll() {
+          if (!ticking) {
+            window.requestAnimationFrame(updateParallax);
+            ticking = true;
+          }
+        }
+
+        updateParallax();
+        window.addEventListener("scroll", onScroll, { passive: true });
+        scrollCleanup = () => window.removeEventListener("scroll", onScroll);
+      }
+
+      document.addEventListener("DOMContentLoaded", initPageEffects);
+      document.addEventListener("astro:page-load", initPageEffects);
+    </script>
   </body>
 </html>

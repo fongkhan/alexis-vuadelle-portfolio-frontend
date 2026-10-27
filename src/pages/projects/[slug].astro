@@ -1,39 +1,48 @@
 ---
-import { Image } from "astro:assets";
 import Layout from "../../layouts/Layout.astro";
 import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer.astro";
 import {
   fetchProjects,
-  fetchProject,
   fetchHomePage,
-  CMS_URL,
+  getMediaUrl,
+  type Project,
+  type HomePageData,
 } from "../../lib/api";
 import { renderLexicalHtml } from "../../lib/lexicalRender";
 
 export async function getStaticPaths() {
-  const projects = await fetchProjects();
-  return projects.map((project: any) => ({
+  const [projects, homePage] = await Promise.all([
+    fetchProjects(),
+    fetchHomePage(),
+  ]);
+
+  return projects.map((project) => ({
     params: { slug: project.slug },
+    props: { project, homePage },
   }));
 }
 
-const { slug } = Astro.params;
-const project = await fetchProject(slug as string);
-const homePage = await fetchHomePage();
+interface Props {
+  project: Project;
+  homePage: HomePageData | null;
+}
+
+const { project, homePage } = Astro.props;
 
 if (!project) {
   return Astro.redirect("/404");
 }
 
 const htmlContent = renderLexicalHtml(project.content);
+const featuredImageUrl = getMediaUrl(project.featuredImage);
 ---
 
 <Layout
-  title={`${project.title} - Portfolio`}
-  backgroundImage={homePage?.siteBackgroundImage?.url
-    ? `${CMS_URL}${homePage.siteBackgroundImage.sizes?.hero?.url || homePage.siteBackgroundImage.url}`
-    : null}
+  title={project.meta?.title || `${project.title} - Portfolio`}
+  description={project.meta?.description || undefined}
+  metaImage={getMediaUrl(project.meta?.image) || featuredImageUrl || undefined}
+  backgroundImage={getMediaUrl(homePage?.siteBackgroundImage, "hero")}
   enableParallax={homePage?.siteEnableParallax || false}
   parallaxRate={homePage?.siteParallaxRate ?? 20}
   overlayOpacity={homePage?.siteBackgroundOverlayOpacity ?? 80}
@@ -56,7 +65,7 @@ const htmlContent = renderLexicalHtml(project.content);
       {
         project.techStack && project.techStack.length > 0 && (
           <div class="flex flex-wrap gap-2 mb-8">
-            {project.techStack.map((tech: any) => (
+            {project.techStack.map((tech) => (
               <span class="px-3 py-1 rounded-full text-sm font-medium bg-slate-100 text-text border border-slate-200">
                 {tech.technology}
               </span>
@@ -71,28 +80,34 @@ const htmlContent = renderLexicalHtml(project.content);
             <a
               href={project.liveUrl}
               target="_blank"
+              rel="noopener noreferrer"
               class="px-6 py-3 rounded-full bg-primary hover:bg-primary/90 text-white font-medium transition-all hover:scale-105 active:scale-95 shadow-[0_0_20px_-5px_rgba(139,92,246,0.5)]"
             >
               Live Demo
             </a>
           )
         }
-        <a
-          href={project.githubUrl}
-          target="_blank"
-          class="px-6 py-3 rounded-full glass hover:bg-slate-100 text-text font-medium transition-all hover:scale-105 active:scale-95 shadow-sm"
-        >
-          Github
-        </a>
+        {
+          project.githubUrl && (
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-6 py-3 rounded-full glass hover:bg-slate-100 text-text font-medium transition-all hover:scale-105 active:scale-95 shadow-sm"
+            >
+              Github
+            </a>
+          )
+        }
       </div>
     </div>
 
     {
-      project.featuredImage?.url && (
+      featuredImageUrl && (
         <div class="w-full aspect-video rounded-3xl overflow-hidden glass mb-12 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200">
           <img
-            src={`${CMS_URL}${project.featuredImage.url}`}
-            alt={project.featuredImage.alt || project.title}
+            src={featuredImageUrl}
+            alt={project.featuredImage?.alt || project.title}
             loading="eager"
             class={`w-full h-full ${project.imageDisplayMode === "contain" ? "object-contain bg-surface/50 p-8" : "object-cover"}`}
           />

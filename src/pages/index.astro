@@ -11,38 +11,36 @@ import {
   fetchProfile,
   fetchHomePage,
   fetchAboutPage,
-  CMS_URL,
+  getMediaUrl,
 } from "../lib/api";
-
 import { renderLexicalHtml } from "../lib/lexicalRender";
 
-const profile = await fetchProfile();
-const homePage = await fetchHomePage();
-const aboutPage = await fetchAboutPage();
-const projects = await fetchProjects();
+// Fetch all CMS globals & collections in parallel for faster SSG builds
+const [profile, homePage, aboutPage, projects] = await Promise.all([
+  fetchProfile(),
+  fetchHomePage(),
+  fetchAboutPage(),
+  fetchProjects(),
+]);
 
 // Parse Lexical AST to HTML using the recursive helper
-let parsedAboutHtml = renderLexicalHtml(aboutPage?.content);
-if (!parsedAboutHtml) {
-  parsedAboutHtml =
-    '<p class="text-text-muted italic">Je suis développeur spécialisé dans la création d\'applications web interactives et performantes, ainsi que dans le développement de projets personnels qui résolvent des problèmes concrets.</p>';
-}
+const parsedAboutHtml =
+  renderLexicalHtml(aboutPage?.content) ||
+  '<p class="text-text-muted italic">Je suis développeur spécialisé dans la création d\'applications web interactives et performantes, ainsi que dans le développement de projets personnels qui résolvent des problèmes concrets.</p>';
 
 // Extract SEO fields from Payload SEO plugin
 const seoTitle =
   homePage?.meta?.title ||
   (profile?.name ? `${profile.name} - Portfolio` : "Portfolio");
 const seoDescription = homePage?.meta?.description || homePage?.heroDescription;
-const seoImage = homePage?.meta?.image?.url
-  ? `${CMS_URL}${homePage.meta.image.url}`
-  : undefined;
+const seoImage = getMediaUrl(homePage?.meta?.image) ?? undefined;
 ---
 
-<Layout 
-  title={seoTitle} 
-  description={seoDescription} 
+<Layout
+  title={seoTitle}
+  description={seoDescription}
   metaImage={seoImage}
-  backgroundImage={homePage?.siteBackgroundImage?.url ? `${CMS_URL}${homePage.siteBackgroundImage.sizes?.hero?.url || homePage.siteBackgroundImage.url}` : null}
+  backgroundImage={getMediaUrl(homePage?.siteBackgroundImage, "hero")}
   enableParallax={homePage?.siteEnableParallax || false}
   parallaxRate={homePage?.siteParallaxRate ?? 20}
   overlayOpacity={homePage?.siteBackgroundOverlayOpacity ?? 80}
@@ -55,11 +53,9 @@ const seoImage = homePage?.meta?.image?.url
       headline={homePage?.heroHeadline || "Créons des projets ensemble"}
       bio={homePage?.heroDescription ||
         "Je suis développeur spécialisé dans la création d'applications web interactives et performantes, ainsi que dans le développement de projets personnels qui résolvent des problèmes concrets."}
-      profilePicture={homePage?.profilePicture?.url
-        ? `${CMS_URL}${homePage.profilePicture.sizes?.hero?.url || homePage.profilePicture.url}`
-        : null}
+      profilePicture={getMediaUrl(homePage?.profilePicture, "hero")}
       profile={profile}
-      cvUrl={profile?.cvFile?.url ? `${CMS_URL}${profile.cvFile.url}` : null}
+      cvUrl={getMediaUrl(profile?.cvFile)}
     />
 
     <!-- 2. Projects Section -->
@@ -70,9 +66,7 @@ const seoImage = homePage?.meta?.image?.url
       title={aboutPage?.title}
       subtitle={aboutPage?.subtitle}
       richTextHtml={parsedAboutHtml}
-      backgroundImage={aboutPage?.backgroundImage?.url
-        ? `${CMS_URL}${aboutPage.backgroundImage.sizes?.hero?.url || aboutPage.backgroundImage.url}`
-        : null}
+      backgroundImage={getMediaUrl(aboutPage?.backgroundImage, "hero")}
       enableParallax={aboutPage?.enableParallax || false}
       parallaxRate={aboutPage?.parallaxRate ?? 20}
       overlayOpacity={aboutPage?.backgroundOverlayOpacity ?? 60}
@@ -83,35 +77,4 @@ const seoImage = homePage?.meta?.image?.url
   </main>
 
   <Footer />
-
-  <!-- Intersection Observer to trigger revealIn animations -->
-  <script>
-    function setupRevealAnimations() {
-      const elements = document.querySelectorAll(".reveal-content");
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              // Apply animation if it has not already played
-              (entry.target as HTMLElement).style.animationPlayState =
-                "running";
-              observer.unobserve(entry.target);
-            }
-          });
-        },
-        {
-          threshold: 0.1,
-          rootMargin: "0px 0px -50px 0px",
-        },
-      );
-
-      elements.forEach((el) => {
-        // Pause by default so they only run when scrolled into view
-        (el as HTMLElement).style.animationPlayState = "paused";
-        observer.observe(el);
-      });
-    }
-
-    document.addEventListener("DOMContentLoaded", setupRevealAnimations);
-  </script>
 </Layout>

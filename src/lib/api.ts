@@ -1,74 +1,141 @@
 const API_URL = import.meta.env.PAYLOAD_API_URL || 'http://localhost:3000/api';
 export const CMS_URL = API_URL.replace(/\/api$/, '');
 
-export async function fetchProjects() {
-  try {
-    const res = await fetch(`${API_URL}/projects?depth=1&sort=order`);
-    if (!res.ok) return [];
-    const data = await res.json();
-    return data.docs;
-  } catch (e) {
-    console.error('Failed to fetch projects', e);
-    return [];
-  }
+export interface MediaSize {
+  url?: string | null;
+  width?: number | null;
+  height?: number | null;
 }
 
-export async function fetchProject(slug: string) {
-  try {
-    const res = await fetch(`${API_URL}/projects?where[slug][equals]=${slug}&depth=1`);
-    if (!res.ok) return null;
-    const data = await res.json();
-    return data.docs[0] || null;
-  } catch (e) {
-    console.error(`Failed to fetch project ${slug}`, e);
-    return null;
-  }
+export interface MediaItem {
+  id?: string | number;
+  url?: string | null;
+  alt?: string | null;
+  sizes?: {
+    thumbnail?: MediaSize;
+    card?: MediaSize;
+    hero?: MediaSize;
+  };
 }
 
-export async function fetchProfile() {
-  try {
-    const res = await fetch(`${API_URL}/globals/profile?depth=1`);
-    if (!res.ok) return null;
-    const data = await res.json();
-    return data;
-  } catch (e) {
-    console.error('Failed to fetch profile', e);
-    return null;
-  }
+export interface Project {
+  id: string | number;
+  title: string;
+  slug: string;
+  order?: number;
+  featuredImage?: MediaItem | null;
+  imageDisplayMode?: 'cover' | 'contain';
+  techStack?: { technology: string }[];
+  githubUrl?: string | null;
+  liveUrl?: string | null;
+  content?: any;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    image?: MediaItem | null;
+  };
 }
 
-export async function fetchHomePage() {
-  try {
-    const res = await fetch(`${API_URL}/globals/home-page?depth=1`);
-    if (!res.ok) return null;
-    const data = await res.json();
-    return data;
-  } catch (e) {
-    console.error('Failed to fetch home page', e);
-    return null;
-  }
+export interface ProfileData {
+  name?: string;
+  email?: string;
+  githubLink?: string;
+  linkedinLink?: string;
+  youtubeLink?: string;
+  twitchLink?: string;
+  cvFile?: MediaItem | null;
 }
 
-export async function fetchAboutPage() {
-  try {
-    const res = await fetch(`${API_URL}/globals/about-page?depth=1`);
-    if (!res.ok) return null;
-    const data = await res.json();
-    return data;
-  } catch (e) {
-    console.error('Failed to fetch about page', e);
-    return null;
-  }
+export interface HomePageData {
+  heroHeadline?: string;
+  heroDescription?: string;
+  profilePicture?: MediaItem | null;
+  projectsTitle?: string;
+  projectsSubtitle?: string;
+  siteBackgroundImage?: MediaItem | null;
+  siteEnableParallax?: boolean;
+  siteParallaxRate?: number;
+  siteBackgroundOverlayOpacity?: number;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    image?: MediaItem | null;
+  };
 }
 
-export async function fetchProjectsPage() {
-  try {
-    const res = await fetch(`${API_URL}/globals/projects-page?depth=0`);
-    if (!res.ok) return null;
-    const data = await res.json();
-    return data;
-  } catch (e) {
-    console.error('Failed to fetch projects page', e);
-    return null;
+export interface AboutPageData {
+  title?: string;
+  subtitle?: string;
+  content?: any;
+  backgroundImage?: MediaItem | null;
+  enableParallax?: boolean;
+  parallaxRate?: number;
+  backgroundOverlayOpacity?: number;
+}
+
+/**
+ * Resolves a Payload Media object to a full URL, preferring the requested responsive size when available.
+ */
+export function getMediaUrl(
+  media?: MediaItem | null,
+  preferredSize?: 'thumbnail' | 'card' | 'hero',
+): string | null {
+  if (!media?.url) return null;
+  const relativeUrl =
+    (preferredSize && media.sizes?.[preferredSize]?.url) || media.url;
+  return relativeUrl.startsWith('http') ? relativeUrl : `${CMS_URL}${relativeUrl}`;
+}
+
+// In-memory cache to deduplicate identical API requests across pages during static builds
+const requestCache = new Map<string, Promise<any>>();
+
+async function fetchFromCMS<T>(endpoint: string, fallback: T): Promise<T> {
+  const isDev = import.meta.env.DEV;
+  if (!isDev && requestCache.has(endpoint)) {
+    return requestCache.get(endpoint) as Promise<T>;
   }
+
+  const promise = (async () => {
+    try {
+      const res = await fetch(`${API_URL}${endpoint}`);
+      if (!res.ok) return fallback;
+      return (await res.json()) as T;
+    } catch (e) {
+      console.error(`Failed to fetch ${endpoint}`, e);
+      return fallback;
+    }
+  })();
+
+  if (!isDev) {
+    requestCache.set(endpoint, promise);
+  }
+  return promise;
+}
+
+export async function fetchProjects(): Promise<Project[]> {
+  const data = await fetchFromCMS<{ docs?: Project[] }>(
+    '/projects?depth=1&sort=order',
+    { docs: [] },
+  );
+  return data.docs || [];
+}
+
+export async function fetchProject(slug: string): Promise<Project | null> {
+  const data = await fetchFromCMS<{ docs?: Project[] }>(
+    `/projects?where[slug][equals]=${encodeURIComponent(slug)}&depth=1`,
+    { docs: [] },
+  );
+  return data.docs?.[0] || null;
+}
+
+export async function fetchProfile(): Promise<ProfileData | null> {
+  return fetchFromCMS<ProfileData | null>('/globals/profile?depth=1', null);
+}
+
+export async function fetchHomePage(): Promise<HomePageData | null> {
+  return fetchFromCMS<HomePageData | null>('/globals/home-page?depth=1', null);
+}
+
+export async function fetchAboutPage(): Promise<AboutPageData | null> {
+  return fetchFromCMS<AboutPageData | null>('/globals/about-page?depth=1', null);
 }

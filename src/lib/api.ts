@@ -22,7 +22,11 @@ export interface Project {
   id: string | number;
   title: string;
   slug: string;
-  order?: number;
+  type?: 'project' | 'mission' | null;
+  client?: string | null;
+  period?: string | null;
+  summary?: string | null;
+  order?: number | null;
   featuredImage?: MediaItem | null;
   imageDisplayMode?: 'cover' | 'contain';
   techStack?: { technology: string }[];
@@ -74,6 +78,19 @@ export interface AboutPageData {
   enableParallax?: boolean;
   parallaxRate?: number;
   backgroundOverlayOpacity?: number;
+}
+
+/** Props communes passées au Layout, dérivées de la Home Page. */
+export function layoutPropsFromHome(homePage: HomePageData | null) {
+  return {
+    backgroundImage: getMediaUrl(homePage?.siteBackgroundImage, 'hero'),
+    enableParallax: homePage?.siteEnableParallax ?? false,
+    parallaxRate: homePage?.siteParallaxRate ?? 20,
+    overlayOpacity: homePage?.siteBackgroundOverlayOpacity ?? 80,
+    animationPreset: homePage?.animationPreset ?? 'dynamic',
+    enableCardTilt: homePage?.enableCardTilt ?? true,
+    enableScrollProgress: homePage?.enableScrollProgress ?? true,
+  } as const;
 }
 
 /**

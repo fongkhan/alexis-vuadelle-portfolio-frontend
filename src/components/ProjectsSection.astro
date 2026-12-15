@@ -36,13 +36,7 @@ const { projects, title, subtitle } = Astro.props;
     {
       projects && projects.length > 0 ? (
         projects.map((project) => (
-          <ProjectCard
-            title={project.title}
-            slug={project.slug}
-            techStack={project.techStack}
-            featuredImage={project.featuredImage}
-            imageDisplayMode={project.imageDisplayMode}
-          />
+          <ProjectCard project={project} />
         ))
       ) : (
         <div

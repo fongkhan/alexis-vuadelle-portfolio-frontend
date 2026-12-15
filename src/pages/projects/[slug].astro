@@ -6,6 +6,7 @@ import {
   fetchProjects,
   fetchHomePage,
   getMediaUrl,
+  layoutPropsFromHome,
   type Project,
   type HomePageData,
 } from "../../lib/api";
@@ -30,25 +31,17 @@ interface Props {
 
 const { project, homePage } = Astro.props;
 
-if (!project) {
-  return Astro.redirect("/404");
-}
-
 const htmlContent = renderLexicalHtml(project.content);
-const featuredImageUrl = getMediaUrl(project.featuredImage);
+const featuredImageUrl = getMediaUrl(project.featuredImage, "hero");
+const isMission = project.type === "mission";
+const missionMeta = [project.client, project.period].filter(Boolean).join(" · ");
 ---
 
 <Layout
   title={project.meta?.title || `${project.title} - Portfolio`}
-  description={project.meta?.description || undefined}
+  description={project.meta?.description || project.summary || undefined}
   metaImage={getMediaUrl(project.meta?.image) || featuredImageUrl || undefined}
-  backgroundImage={getMediaUrl(homePage?.siteBackgroundImage, "hero")}
-  enableParallax={homePage?.siteEnableParallax || false}
-  parallaxRate={homePage?.siteParallaxRate ?? 20}
-  overlayOpacity={homePage?.siteBackgroundOverlayOpacity ?? 80}
-  animationPreset={homePage?.animationPreset || "dynamic"}
-  enableCardTilt={homePage?.enableCardTilt ?? true}
-  enableScrollProgress={homePage?.enableScrollProgress ?? true}
+  {...layoutPropsFromHome(homePage)}
 >
   <Header />
 
@@ -61,12 +54,23 @@ const featuredImageUrl = getMediaUrl(project.featuredImage);
         <span class="transition-transform group-hover:-translate-x-1">←</span> Retour aux projets
       </a>
 
+      {
+        (isMission || missionMeta) && (
+          <p class="mb-3 text-sm font-semibold uppercase tracking-wider text-primary">
+            {isMission ? "Mission" : "Projet"}
+            {missionMeta && <span class="text-text-muted font-medium normal-case tracking-normal"> — {missionMeta}</span>}
+          </p>
+        )
+      }
+
       <h1
         transition:name={`project-title-${project.slug}`}
         class="text-4xl md:text-6xl font-extrabold tracking-tight mb-6"
       >
         {project.title}
       </h1>
+
+      {project.summary && <p class="text-xl text-text-muted mb-8">{project.summary}</p>}
 
       {
         project.techStack && project.techStack.length > 0 && (

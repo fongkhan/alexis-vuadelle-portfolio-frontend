@@ -12,6 +12,7 @@ import {
   fetchHomePage,
   fetchAboutPage,
   getMediaUrl,
+  layoutPropsFromHome,
 } from "../lib/api";
 import { renderLexicalHtml } from "../lib/lexicalRender";
 
@@ -40,13 +41,7 @@ const seoImage = getMediaUrl(homePage?.meta?.image) ?? undefined;
   title={seoTitle}
   description={seoDescription}
   metaImage={seoImage}
-  backgroundImage={getMediaUrl(homePage?.siteBackgroundImage, "hero")}
-  enableParallax={homePage?.siteEnableParallax || false}
-  parallaxRate={homePage?.siteParallaxRate ?? 20}
-  overlayOpacity={homePage?.siteBackgroundOverlayOpacity ?? 80}
-  animationPreset={homePage?.animationPreset || "dynamic"}
-  enableCardTilt={homePage?.enableCardTilt ?? true}
-  enableScrollProgress={homePage?.enableScrollProgress ?? true}
+  {...layoutPropsFromHome(homePage)}
 >
   <Header />
 

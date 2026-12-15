@@ -30,6 +30,16 @@ Lancez le script manuellement une première fois pour générer les fichiers HTM
 /home/fongkhan/build_astro.sh
 ```
 
+## Étape 3 bis : Secret du Webhook
+
+Le secret n'est jamais stocké dans le dépôt. Créez-le une fois en SSH, hors du dossier web :
+
+```bash
+openssl rand -hex 32 > /home/fongkhan/.webhook_secret && chmod 600 /home/fongkhan/.webhook_secret
+```
+
+Recopiez la même valeur dans `WEBHOOK_SECRET` du `.env` du CMS, puis redémarrez le CMS.
+
 ## Étape 4 : Testez le Webhook depuis le CMS
 
 1. Allez sur votre panel d'administration Payload CMS (`admin.alexis-vuadelle.com`).

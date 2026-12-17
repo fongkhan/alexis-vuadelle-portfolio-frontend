@@ -118,9 +118,14 @@ async function fetchFromCMS<T>(endpoint: string, fallback: T): Promise<T> {
   const promise = (async () => {
     try {
       const res = await fetch(`${API_URL}${endpoint}`);
-      if (!res.ok) return fallback;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return (await res.json()) as T;
     } catch (e) {
+      // En build de prod, on échoue plutôt que de déployer un site vide :
+      // build_astro.sh ne publie alors rien et l'ancienne version reste en ligne.
+      if (!isDev && import.meta.env.ALLOW_EMPTY_CMS !== 'true') {
+        throw new Error(`CMS injoignable (${API_URL}${endpoint}) : ${String(e)}`);
+      }
       console.error(`Failed to fetch ${endpoint}`, e);
       return fallback;
     }

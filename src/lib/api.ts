@@ -53,6 +53,8 @@ export interface ProfileData {
 export interface HomePageData {
   heroHeadline?: string;
   heroDescription?: string;
+  showAvailabilityBadge?: boolean | null;
+  availabilityBadge?: string | null;
   profilePicture?: MediaItem | null;
   projectsTitle?: string;
   projectsSubtitle?: string;

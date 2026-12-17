@@ -54,6 +54,9 @@ const seoImage = getMediaUrl(homePage?.meta?.image) ?? undefined;
       profilePicture={getMediaUrl(homePage?.profilePicture, "hero")}
       profile={profile}
       cvUrl={getMediaUrl(profile?.cvFile)}
+      badge={homePage?.showAvailabilityBadge === false
+        ? null
+        : homePage?.availabilityBadge || "Disponible pour des opportunités de freelance"}
     />
 
     <!-- 2. Projects Section -->

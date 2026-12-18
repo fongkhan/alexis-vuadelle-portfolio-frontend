@@ -147,14 +147,6 @@ export async function fetchProjects(): Promise<Project[]> {
   return data.docs || [];
 }
 
-export async function fetchProject(slug: string): Promise<Project | null> {
-  const data = await fetchFromCMS<{ docs?: Project[] }>(
-    `/projects?where[slug][equals]=${encodeURIComponent(slug)}&depth=1`,
-    { docs: [] },
-  );
-  return data.docs?.[0] || null;
-}
-
 export async function fetchProfile(): Promise<ProfileData | null> {
   return fetchFromCMS<ProfileData | null>('/globals/profile?depth=1', null);
 }

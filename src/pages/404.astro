@@ -1,0 +1,24 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { fetchHomePage, layoutPropsFromHome } from "../lib/api";
+
+const homePage = await fetchHomePage();
+---
+
+<Layout title="Page introuvable - Portfolio" {...layoutPropsFromHome(homePage)}>
+  <Header />
+  <main class="relative z-10 min-h-screen flex flex-col items-center justify-center text-center px-6">
+    <p class="text-8xl font-heading font-black text-primary mb-4">404</p>
+    <h1 class="text-3xl md:text-4xl font-heading font-bold text-text mb-4">Page introuvable</h1>
+    <p class="text-text-muted mb-8">Cette page n'existe pas ou a été déplacée.</p>
+    <a
+      href="/"
+      class="btn-shimmer px-6 py-3 rounded-full bg-primary text-white font-medium transition-all hover:scale-105"
+    >
+      Retour à l'accueil
+    </a>
+  </main>
+  <Footer />
+</Layout>

@@ -4,8 +4,10 @@ import type { ProfileData } from "../lib/api";
 
 interface Props {
   profile?: ProfileData | null;
+  title?: string | null;
+  text?: string | null;
 }
-const { profile } = Astro.props;
+const { profile, title, text } = Astro.props;
 ---
 
 <section
@@ -16,7 +18,7 @@ const { profile } = Astro.props;
     <h2
       class="text-4xl md:text-5xl font-heading font-black tracking-tight text-text mb-4"
     >
-      Contactez-moi
+      {title || "Contactez-moi"}
     </h2>
     <div class="section-divider h-1 w-24 bg-primary mx-auto mt-6 rounded-full"></div>
   </div>
@@ -30,9 +32,8 @@ const { profile } = Astro.props;
   >
     <div class="tilt-spotlight" aria-hidden="true"></div>
     <p class="font-body text-text-muted mb-8 text-lg relative z-10">
-      Je suis actuellement disponible pour des projets freelance en one-shot. Je
-      suis apte à vous conseiller sur vos projets et à vous aider à les
-      réaliser. N'hésitez pas à me contacter.
+      {text ||
+        "Je suis actuellement disponible pour des projets freelance en one-shot. Je suis apte à vous conseiller sur vos projets et à vous aider à les réaliser. N'hésitez pas à me contacter."}
     </p>
 
     <div class="flex flex-wrap justify-center gap-6 relative z-10">

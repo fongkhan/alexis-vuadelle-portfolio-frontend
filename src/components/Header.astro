@@ -1,5 +1,8 @@
 ---
+import { fetchProfile } from "../lib/api";
 
+const profile = await fetchProfile();
+const firstName = profile?.name?.split(" ")[0] || "Alexis";
 ---
 
 <header
@@ -12,7 +15,7 @@
       href="/"
       class="text-xl md:text-2xl font-bold tracking-tighter hover:opacity-80 transition-opacity whitespace-nowrap"
     >
-      <span class="text-text">Alexis</span><span class="text-primary">.dev</span>
+      <span class="text-text">{firstName}</span><span class="text-primary">.dev</span>
     </a>
 
     <!-- Desktop Nav -->

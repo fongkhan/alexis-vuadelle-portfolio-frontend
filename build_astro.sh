@@ -11,7 +11,7 @@ exec 9>/home/fongkhan/build_astro.lock
 flock -w 900 9 || { echo "ERROR: un autre build tourne depuis plus de 15 min, abandon."; exit 1; }
 
 # Load Node.js environment (using Node 22 path based on your server setup)
-export PATH="$PATH:/opt/alt/alt-nodejs22/root/usr/bin/"
+export PATH="/opt/alt/alt-nodejs22/root/usr/bin:$PATH"
 
 # Allow self-signed SSL certs (safe: build runs on the same server as the CMS)
 export NODE_TLS_REJECT_UNAUTHORIZED=0

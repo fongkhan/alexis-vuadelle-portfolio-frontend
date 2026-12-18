@@ -60,7 +60,8 @@ export function renderLexicalHtml(content: any): string {
         }
 
         // Handle links
-        if (node.type === 'link') {
+        // autolink = URL tapée directement dans le texte, détectée par Lexical
+        if (node.type === 'link' || node.type === 'autolink') {
           const url = escapeHtml(safeUrl(node.fields?.url || ''));
           const target = node.fields?.newTab
             ? ' target="_blank" rel="noopener noreferrer"'

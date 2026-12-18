@@ -22,7 +22,11 @@ export interface Project {
   id: string | number;
   title: string;
   slug: string;
-  order?: number;
+  type?: 'project' | 'mission' | null;
+  client?: string | null;
+  period?: string | null;
+  summary?: string | null;
+  order?: number | null;
   featuredImage?: MediaItem | null;
   imageDisplayMode?: 'cover' | 'contain';
   techStack?: { technology: string }[];
@@ -49,6 +53,8 @@ export interface ProfileData {
 export interface HomePageData {
   heroHeadline?: string;
   heroDescription?: string;
+  showAvailabilityBadge?: boolean | null;
+  availabilityBadge?: string | null;
   profilePicture?: MediaItem | null;
   projectsTitle?: string;
   projectsSubtitle?: string;
@@ -76,6 +82,19 @@ export interface AboutPageData {
   backgroundOverlayOpacity?: number;
 }
 
+/** Props communes passées au Layout, dérivées de la Home Page. */
+export function layoutPropsFromHome(homePage: HomePageData | null) {
+  return {
+    backgroundImage: getMediaUrl(homePage?.siteBackgroundImage, 'hero'),
+    enableParallax: homePage?.siteEnableParallax ?? false,
+    parallaxRate: homePage?.siteParallaxRate ?? 20,
+    overlayOpacity: homePage?.siteBackgroundOverlayOpacity ?? 80,
+    animationPreset: homePage?.animationPreset ?? 'dynamic',
+    enableCardTilt: homePage?.enableCardTilt ?? true,
+    enableScrollProgress: homePage?.enableScrollProgress ?? true,
+  } as const;
+}
+
 /**
  * Resolves a Payload Media object to a full URL, preferring the requested responsive size when available.
  */
@@ -101,9 +120,14 @@ async function fetchFromCMS<T>(endpoint: string, fallback: T): Promise<T> {
   const promise = (async () => {
     try {
       const res = await fetch(`${API_URL}${endpoint}`);
-      if (!res.ok) return fallback;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return (await res.json()) as T;
     } catch (e) {
+      // En build de prod, on échoue plutôt que de déployer un site vide :
+      // build_astro.sh ne publie alors rien et l'ancienne version reste en ligne.
+      if (!isDev && import.meta.env.ALLOW_EMPTY_CMS !== 'true') {
+        throw new Error(`CMS injoignable (${API_URL}${endpoint}) : ${String(e)}`);
+      }
       console.error(`Failed to fetch ${endpoint}`, e);
       return fallback;
     }

@@ -29,6 +29,7 @@ const {
   enableScrollProgress = true,
 } = Astro.props;
 
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
 const hasBackground = !!backgroundImage;
 const overlayPercent = Math.min(Math.max(overlayOpacity, 0), 100) / 100;
 ---
@@ -51,15 +52,17 @@ const overlayPercent = Math.min(Math.max(overlayOpacity, 0), 100) / 100;
     <SEO
       title={title}
       description={description}
+      canonical={canonicalUrl}
       openGraph={{
         basic: {
           title: title,
           type: "website",
           image: metaImage,
+          url: canonicalUrl,
         },
         optional: {
           locale: "fr_FR",
-          localeAlternate: ["en_US"],
+          description: description,
         },
       }}
       twitter={{
@@ -67,9 +70,6 @@ const overlayPercent = Math.min(Math.max(overlayOpacity, 0), 100) / 100;
         title: title,
         description: description,
         image: metaImage,
-      }}
-      extend={{
-        link: [{ rel: "alternate", hreflang: "en", href: "https://alexis-vuadelle.com/en" }],
       }}
     />
     <ClientRouter />
@@ -263,7 +263,7 @@ const overlayPercent = Math.min(Math.max(overlayOpacity, 0), 100) / 100;
         cleanupEffects = () => cleanups.forEach((fn) => fn());
       }
 
-      document.addEventListener("DOMContentLoaded", initPageEffects);
+      // astro:page-load se déclenche aussi au premier chargement (ClientRouter)
       document.addEventListener("astro:page-load", initPageEffects);
     </script>
   </body>

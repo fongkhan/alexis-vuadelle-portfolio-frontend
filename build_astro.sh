@@ -6,6 +6,10 @@ echo "=========================================="
 echo "Starting Astro Rebuild at $(date)"
 echo "=========================================="
 
+# Un seul build à la fois : un build lancé pendant un autre attend qu'il se termine
+exec 9>/home/fongkhan/build_astro.lock
+flock -w 900 9 || { echo "ERROR: un autre build tourne depuis plus de 15 min, abandon."; exit 1; }
+
 # Load Node.js environment (using Node 22 path based on your server setup)
 export PATH="$PATH:/opt/alt/alt-nodejs22/root/usr/bin/"
 

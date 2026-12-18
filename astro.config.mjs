@@ -1,5 +1,4 @@
 // @ts-check
-console.log(">> [CONFIG] ASTRO CONFIG LOADED - SSG MODE (STATIC) IS ACTIVE");
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';

@@ -29,6 +29,12 @@ function escapeHtml(str: string): string {
     .replace(/"/g, '&quot;');
 }
 
+/** Bloque javascript:, data:, etc. dans les liens du rich text. */
+function safeUrl(url: string): string {
+  const trimmed = url.trim();
+  return /^(https?:|mailto:|tel:|\/|#)/i.test(trimmed) ? trimmed : '#';
+}
+
 export function renderLexicalHtml(content: any): string {
   if (!content?.root?.children) return '';
 
@@ -55,7 +61,7 @@ export function renderLexicalHtml(content: any): string {
 
         // Handle links
         if (node.type === 'link') {
-          const url = escapeHtml(node.fields?.url || '');
+          const url = escapeHtml(safeUrl(node.fields?.url || ''));
           const target = node.fields?.newTab
             ? ' target="_blank" rel="noopener noreferrer"'
             : '';

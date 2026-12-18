@@ -8,9 +8,10 @@ interface Props {
   profilePicture?: string | null;
   profile?: ProfileData | null;
   cvUrl?: string | null;
+  badge?: string | null;
 }
 
-const { headline, bio, profilePicture, profile, cvUrl } = Astro.props;
+const { headline, bio, profilePicture, profile, cvUrl, badge } = Astro.props;
 ---
 
 <section
@@ -22,6 +23,8 @@ const { headline, bio, profilePicture, profile, cvUrl } = Astro.props;
     data-animate="fade-right"
     style="animation-delay: 100ms;"
   >
+    {
+      badge && (
     <div
       class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-4 transition-transform hover:scale-105"
     >
@@ -29,9 +32,11 @@ const { headline, bio, profilePicture, profile, cvUrl } = Astro.props;
         class="w-2.5 h-2.5 rounded-full bg-primary animate-pulse shadow-[0_0_10px_rgba(139,92,246,0.8)]"
       ></span>
       <span class="text-sm font-medium text-text uppercase tracking-widest"
-        >{"Disponible pour des opportunités de freelance"}</span
+        >{badge}</span
       >
     </div>
+      )
+    }
 
     <h1
       class="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-heading font-black tracking-tighter text-text leading-[1.1] mb-6"
@@ -104,7 +109,7 @@ const { headline, bio, profilePicture, profile, cvUrl } = Astro.props;
           <div class="relative w-52 h-52 sm:w-80 sm:h-80 lg:w-[450px] lg:h-[450px] rounded-[3rem] overflow-hidden glass shadow-2xl rotate-3 hover:rotate-0 transition-transform duration-500 border-8 border-white/50">
             <img
               src={profilePicture}
-              alt="Profile"
+              alt={profile?.name ? `Photo de ${profile.name}` : "Photo de profil"}
               width="450"
               height="450"
               loading="eager"

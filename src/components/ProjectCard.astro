@@ -1,21 +1,15 @@
 ---
-import { getMediaUrl, type MediaItem } from "../lib/api";
+import { getMediaUrl, type Project } from "../lib/api";
 
 interface Props {
-  title: string;
-  slug: string;
-  techStack?: { technology: string }[];
-  featuredImage?: MediaItem | null;
-  imageDisplayMode?: "cover" | "contain";
+  project: Project;
 }
 
-const {
-  title,
-  slug,
-  techStack,
-  featuredImage,
-  imageDisplayMode = "cover",
-} = Astro.props;
+const { project } = Astro.props;
+const { title, slug, techStack, featuredImage, summary, client, period } = project;
+const imageDisplayMode = project.imageDisplayMode ?? "cover";
+const isMission = project.type === "mission";
+const missionMeta = [client, period].filter(Boolean).join(" · ");
 
 const imgUrl = getMediaUrl(featuredImage, "card");
 ---
@@ -54,6 +48,13 @@ const imgUrl = getMediaUrl(featuredImage, "card");
           </div>
         )
       }
+      {
+        isMission && (
+          <span class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full text-xs font-semibold bg-primary text-white shadow-sm">
+            Mission
+          </span>
+        )
+      }
       <div
         class="absolute inset-0 bg-gradient-to-t from-surface via-transparent to-transparent opacity-60"
       >
@@ -83,6 +84,9 @@ const imgUrl = getMediaUrl(featuredImage, "card");
           />
         </svg>
       </div>
+
+      {missionMeta && <p class="-mt-2 text-sm font-medium text-text-muted">{missionMeta}</p>}
+      {summary && <p class="text-sm text-text-muted leading-relaxed">{summary}</p>}
 
       {
         techStack && techStack.length > 0 && (

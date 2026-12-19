@@ -1,0 +1,164 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import {
+  getMediaUrl,
+  localize,
+  layoutPropsFromHome,
+  type Project,
+  type HomePageData,
+} from "../lib/api";
+import { renderLexicalHtml } from "../lib/lexicalRender";
+import { langOf, localePath, t } from "../lib/i18n";
+
+interface Props {
+  project: Project;
+  homePage: HomePageData | null;
+}
+
+const lang = langOf(Astro.currentLocale);
+const tr = t(lang);
+const project = localize(Astro.props.project, lang);
+const homePage = localize(Astro.props.homePage, lang);
+
+const htmlContent = renderLexicalHtml(project.content);
+const featuredImageUrl = getMediaUrl(project.featuredImage, "hero");
+const isMission = project.type === "mission";
+const missionMeta = [project.client, project.role, project.period].filter(Boolean).join(" · ");
+---
+
+<Layout
+  title={project.meta?.title || `${project.title} - Portfolio`}
+  description={project.meta?.description || project.summary || undefined}
+  metaImage={getMediaUrl(project.meta?.image) || featuredImageUrl || undefined}
+  {...layoutPropsFromHome(homePage)}
+>
+  <Header />
+
+  <main class="relative z-10 pt-32 pb-24 max-w-4xl mx-auto px-6 min-h-screen">
+    <div class="mb-8" data-animate="fade-up">
+      <a
+        href={localePath(lang, "/#projects")}
+        class="group text-primary hover:text-primary/80 transition-colors inline-flex items-center gap-2 mb-8 font-medium"
+      >
+        <span class="transition-transform group-hover:-translate-x-1">←</span> {tr.backToProjects}
+      </a>
+
+      {
+        (isMission || missionMeta) && (
+          <p class="mb-3 text-sm font-semibold uppercase tracking-wider text-primary">
+            {isMission ? tr.mission : tr.project}
+            {missionMeta && <span class="text-text-muted font-medium normal-case tracking-normal"> — {missionMeta}</span>}
+          </p>
+        )
+      }
+
+      <h1
+        transition:name={`project-title-${project.slug}`}
+        class="text-4xl md:text-6xl font-extrabold tracking-tight mb-6"
+      >
+        {project.title}
+      </h1>
+
+      {project.summary && <p class="text-xl text-text-muted mb-8">{project.summary}</p>}
+
+      {
+        project.techStack && project.techStack.length > 0 && (
+          <div class="flex flex-wrap gap-2 mb-8" data-stagger="60">
+            {project.techStack.map((tech) => (
+              <span
+                data-animate="zoom-in"
+                class="px-3 py-1 rounded-full text-sm font-medium bg-slate-100 text-text border border-slate-200"
+              >
+                {tech.technology}
+              </span>
+            ))}
+          </div>
+        )
+      }
+
+      <div class="flex gap-4">
+        {
+          project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-shimmer px-6 py-3 rounded-full bg-primary hover:bg-primary/90 text-white font-medium transition-all hover:scale-105 active:scale-95 shadow-[0_0_20px_-5px_rgba(139,92,246,0.5)]"
+            >
+              {tr.liveDemo}
+            </a>
+          )
+        }
+        {
+          project.githubUrl && (
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-6 py-3 rounded-full glass hover:bg-slate-100 text-text font-medium transition-all hover:scale-105 active:scale-95 shadow-sm"
+            >
+              Github
+            </a>
+          )
+        }
+      </div>
+    </div>
+
+    {
+      featuredImageUrl && (
+        <div
+          transition:name={`project-image-${project.slug}`}
+          data-animate="zoom-in"
+          style="animation-delay: 150ms;"
+          class="w-full aspect-video rounded-3xl overflow-hidden glass mb-12 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200"
+        >
+          <img
+            src={featuredImageUrl}
+            alt={project.featuredImage?.alt || project.title}
+            loading="eager"
+            class={`w-full h-full ${project.imageDisplayMode === "contain" ? "object-contain bg-surface/50 p-8" : "object-cover"}`}
+          />
+        </div>
+      )
+    }
+
+    <article
+      data-animate="fade-up"
+      style="animation-delay: 250ms;"
+      class="prose prose-slate max-w-none text-lg"
+    >
+      <div set:html={htmlContent} />
+    </article>
+
+    {
+      project.gallery && project.gallery.length > 0 && (
+        <section class="mt-16 clear-both" aria-label={tr.gallery}>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6" data-stagger="80">
+            {project.gallery.map((img) => (
+              <a
+                href={getMediaUrl(img, "hero") ?? undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-animate="zoom-in"
+                class="block rounded-2xl overflow-hidden border border-slate-200 shadow-sm"
+              >
+                <img
+                  src={getMediaUrl(img, "card")}
+                  alt={img.alt || project.title}
+                  loading="lazy"
+                  width="768"
+                  height="432"
+                  class="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                />
+              </a>
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </main>
+
+  <Footer />
+</Layout>

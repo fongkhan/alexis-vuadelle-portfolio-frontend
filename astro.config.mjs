@@ -11,6 +11,12 @@ export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
   site: 'https://alexis-vuadelle.com',
   output: 'static',
+  // Français par défaut (sans préfixe), anglais sous /en/
+  i18n: {
+    locales: ['fr', 'en'],
+    defaultLocale: 'fr',
+    routing: { prefixDefaultLocale: false },
+  },
   image: {
     domains: ['alexis-vuadelle.com', 'cms.alexis-vuadelle.com']
   },
@@ -18,7 +24,11 @@ export default defineConfig({
     prefetchAll: true,
     defaultStrategy: 'hover'
   },
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      i18n: { defaultLocale: 'fr', locales: { fr: 'fr-FR', en: 'en-GB' } },
+    }),
+  ],
   vite: {
     plugins: [tailwindcss()],
     resolve: {

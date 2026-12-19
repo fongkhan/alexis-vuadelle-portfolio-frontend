@@ -2,6 +2,7 @@
 import { SEO } from 'astro-seo';
 import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
+import { alternatePath, langOf } from '../lib/i18n';
 
 interface Props {
   title: string;
@@ -31,13 +32,16 @@ const {
   enableScrollProgress = true,
 } = Astro.props;
 
+const lang = langOf(Astro.currentLocale);
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
+const alt = alternatePath(Astro.url.pathname);
+const altUrl = (path: string) => new URL(path, Astro.site).href;
 const hasBackground = !!backgroundImage;
 const overlayPercent = Math.min(Math.max(overlayOpacity, 0), 100) / 100;
 ---
 
 <!doctype html>
-<html lang="fr" dir="ltr">
+<html lang={lang} dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -63,7 +67,8 @@ const overlayPercent = Math.min(Math.max(overlayOpacity, 0), 100) / 100;
           url: canonicalUrl,
         },
         optional: {
-          locale: "fr_FR",
+          locale: lang === "en" ? "en_GB" : "fr_FR",
+          localeAlternate: [lang === "en" ? "fr_FR" : "en_GB"],
           description: description,
         },
       }}
@@ -73,7 +78,33 @@ const overlayPercent = Math.min(Math.max(overlayOpacity, 0), 100) / 100;
         description: description,
         image: metaImage,
       }}
+      extend={{
+        link: [
+          { rel: "alternate", hreflang: "fr", href: altUrl(alt.fr) },
+          { rel: "alternate", hreflang: "en", href: altUrl(alt.en) },
+          { rel: "alternate", hreflang: "x-default", href: altUrl(alt.fr) },
+        ],
+      }}
     />
+    <!--
+      Langue : choix enregistré (bouton FR/EN) sinon langue du navigateur.
+      Seul un visiteur non francophone est redirigé vers /en/ ; un lien /en/ partagé reste en anglais.
+      Les robots ne sont jamais redirigés (sinon Google n'indexerait pas la version FR).
+    -->
+    <script is:inline>
+      (function () {
+        try {
+          if (/bot|crawl|spider|slurp|lighthouse|preview/i.test(navigator.userAgent)) return;
+          var p = location.pathname;
+          var isEn = p === "/en" || p.indexOf("/en/") === 0;
+          var saved = localStorage.getItem("lang");
+          var nav = (navigator.languages && navigator.languages[0]) || navigator.language || "fr";
+          var want = saved || (nav.toLowerCase().indexOf("fr") === 0 ? "fr" : "en");
+          if (want === "en" && !isEn) location.replace("/en" + p + location.search + location.hash);
+          else if (saved === "fr" && isEn) location.replace((p.slice(3) || "/") + location.search + location.hash);
+        } catch (e) {}
+      })();
+    </script>
     <ClientRouter />
     <!-- Sans JS, les éléments animés resteraient invisibles (opacity: 0) -->
     <noscript><style>[data-animate], .reveal-content { opacity: 1 !important; animation: none !important; }</style></noscript>

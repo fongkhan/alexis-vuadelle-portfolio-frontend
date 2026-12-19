@@ -1,11 +1,14 @@
 ---
 import { getMediaUrl, type Project } from "../lib/api";
+import { langOf, localePath, t } from "../lib/i18n";
 
 interface Props {
   project: Project;
 }
 
 const { project } = Astro.props;
+const lang = langOf(Astro.currentLocale);
+const tr = t(lang);
 const { title, slug, techStack, featuredImage, summary, client, role, period } = project;
 const imageDisplayMode = project.imageDisplayMode ?? "cover";
 const isMission = project.type === "mission";
@@ -15,11 +18,11 @@ const imgUrl = getMediaUrl(featuredImage, "card");
 ---
 
 <a
-  href={`/projects/${slug}`}
+  href={localePath(lang, `/projects/${slug}`)}
   class="block group"
   data-animate="fade-up"
   data-astro-prefetch="hover"
-  aria-label={`View project: ${title}`}
+  aria-label={tr.viewProject(title)}
 >
   <article
     data-tilt
@@ -44,14 +47,14 @@ const imgUrl = getMediaUrl(featuredImage, "card");
           />
         ) : (
           <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/10 to-secondary/10">
-            <span class="text-slate-400 text-sm font-medium">No Image</span>
+            <span class="text-slate-400 text-sm font-medium">{tr.noImage}</span>
           </div>
         )
       }
       {
         isMission && (
           <span class="absolute top-3 left-3 z-10 px-3 py-1 rounded-full text-xs font-semibold bg-primary text-white shadow-sm">
-            Mission
+            {tr.mission}
           </span>
         )
       }

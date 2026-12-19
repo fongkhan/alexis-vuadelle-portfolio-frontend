@@ -1,0 +1,13 @@
+---
+import Project from "../../../views/Project.astro";
+import { fetchHomePage, fetchProjects } from "../../../lib/api";
+
+export async function getStaticPaths() {
+  const [projects, homePage] = await Promise.all([fetchProjects(), fetchHomePage()]);
+  return projects.map((project) => ({ params: { slug: project.slug }, props: { project, homePage } }));
+}
+
+const { project, homePage } = Astro.props;
+---
+
+<Project project={project} homePage={homePage} />

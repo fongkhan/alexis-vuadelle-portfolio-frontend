@@ -1,4 +1,6 @@
 ---
+import { langOf, t } from "../lib/i18n";
+
 interface Props {
   title?: string;
   subtitle?: string;
@@ -20,6 +22,7 @@ const {
 } = Astro.props;
 
 const hasBackground = !!backgroundImage;
+const tr = t(langOf(Astro.currentLocale));
 const overlayPercent = Math.min(Math.max(overlayOpacity, 0), 100) / 100;
 ---
 
@@ -55,10 +58,10 @@ const overlayPercent = Math.min(Math.max(overlayOpacity, 0), 100) / 100;
     <h2
       class="text-4xl md:text-5xl font-heading font-black tracking-tight mb-4 text-text"
     >
-      {title || "Carrière"}
+      {title || tr.career}
     </h2>
     <p class="text-lg font-body text-text-muted">
-      {subtitle || "A propos de moi"}
+      {subtitle || tr.aboutSubtitle}
     </p>
     <div class="section-divider h-1 w-24 mx-auto mt-6 rounded-full bg-primary" />
   </div>

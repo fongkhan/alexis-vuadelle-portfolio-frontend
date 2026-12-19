@@ -54,6 +54,8 @@ export interface ProfileData {
   youtubeLink?: string;
   twitchLink?: string;
   cvFile?: MediaItem | null;
+  cvFileEn?: MediaItem | null;
+  skillsFile?: MediaItem | null;
 }
 
 export interface HomePageData {
@@ -65,6 +67,7 @@ export interface HomePageData {
   contactText?: string | null;
   profilePicture?: MediaItem | null;
   favicon?: MediaItem | null;
+  navLinks?: { label: string; url: string }[] | null;
   projectsTitle?: string;
   projectsSubtitle?: string;
   siteBackgroundImage?: MediaItem | null;

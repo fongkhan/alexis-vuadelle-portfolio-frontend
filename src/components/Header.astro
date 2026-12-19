@@ -1,7 +1,11 @@
 ---
-import { fetchProfile } from "../lib/api";
+import { fetchHomePage, fetchProfile } from "../lib/api";
 
-const profile = await fetchProfile();
+const [profile, homePage] = await Promise.all([fetchProfile(), fetchHomePage()]);
+const navLinks = (homePage?.navLinks ?? []).map((l) => ({
+  ...l,
+  external: /^https?:\/\//.test(l.url),
+}));
 const firstName = profile?.name?.split(" ")[0] || "Alexis";
 ---
 
@@ -41,6 +45,18 @@ const firstName = profile?.name?.split(" ")[0] || "Alexis";
       >
         À propos
       </a>
+      {
+        navLinks.map((l) => (
+          <a
+            href={l.url}
+            {...(l.external && { target: "_blank", rel: "noopener noreferrer" })}
+            class="relative text-sm font-medium text-text-muted hover:text-text transition-colors whitespace-nowrap py-1"
+          >
+            {l.label}
+            {l.external && <span class="sr-only"> (nouvel onglet)</span>}
+          </a>
+        ))
+      }
       <a
         href="/#contact"
         class="btn-shimmer px-5 py-2.5 rounded-full bg-primary hover:bg-primary/90 text-white text-sm font-medium transition-all hover:scale-105 active:scale-95 shadow-[0_0_15px_rgba(139,92,246,0.3)] ml-2 whitespace-nowrap"
@@ -74,6 +90,17 @@ const firstName = profile?.name?.split(" ")[0] || "Alexis";
     <a href="/#home" class="mobile-link text-base font-medium text-text-muted hover:text-text transition-colors block">Accueil</a>
     <a href="/#projects" class="mobile-link text-base font-medium text-text-muted hover:text-text transition-colors block">Projets</a>
     <a href="/#career" class="mobile-link text-base font-medium text-text-muted hover:text-text transition-colors block">À propos</a>
+    {
+      navLinks.map((l) => (
+        <a
+          href={l.url}
+          {...(l.external && { target: "_blank", rel: "noopener noreferrer" })}
+          class="mobile-link text-base font-medium text-text-muted hover:text-text transition-colors block"
+        >
+          {l.label}
+        </a>
+      ))
+    }
     <a href="/#contact" class="mobile-link btn-shimmer mt-2 mx-auto max-w-fit px-8 py-3 rounded-full bg-primary text-white text-sm font-medium shadow-[0_0_15px_rgba(139,92,246,0.3)]">Contactez-moi</a>
   </nav>
 </header>

@@ -9,6 +9,7 @@ const switchHref = alternatePath(Astro.url.pathname)[otherLang];
 const [profile, homePage] = await Promise.all([fetchProfile(), fetchHomePage()]);
 const navLinks = (homePage?.navLinks ?? []).map((l) => ({
   ...l,
+  label: (lang === "en" && l.labelEn) || l.label,
   external: /^https?:\/\//.test(l.url),
 }));
 const firstName = profile?.name?.split(" ")[0] || "Alexis";

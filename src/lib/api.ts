@@ -70,7 +70,7 @@ export interface HomePageData {
   contactText?: string | null;
   profilePicture?: MediaItem | null;
   favicon?: MediaItem | null;
-  navLinks?: { label: string; url: string }[] | null;
+  navLinks?: { label: string; labelEn?: string | null; url: string }[] | null;
   projectsTitle?: string;
   projectsSubtitle?: string;
   siteBackgroundImage?: MediaItem | null;

@@ -1,6 +1,7 @@
 ---
 import SocialLinks from "./SocialLinks.astro";
 import type { ProfileData } from "../lib/api";
+import { langOf, t } from "../lib/i18n";
 
 interface Props {
   profile?: ProfileData | null;
@@ -8,6 +9,7 @@ interface Props {
   text?: string | null;
 }
 const { profile, title, text } = Astro.props;
+const tr = t(langOf(Astro.currentLocale));
 ---
 
 <section
@@ -18,7 +20,7 @@ const { profile, title, text } = Astro.props;
     <h2
       class="text-4xl md:text-5xl font-heading font-black tracking-tight text-text mb-4"
     >
-      {title || "Contactez-moi"}
+      {title || tr.contact}
     </h2>
     <div class="section-divider h-1 w-24 bg-primary mx-auto mt-6 rounded-full"></div>
   </div>
@@ -32,8 +34,7 @@ const { profile, title, text } = Astro.props;
   >
     <div class="tilt-spotlight" aria-hidden="true"></div>
     <p class="font-body text-text-muted mb-8 text-lg relative z-10">
-      {text ||
-        "Je suis actuellement disponible pour des projets freelance en one-shot. Je suis apte à vous conseiller sur vos projets et à vous aider à les réaliser. N'hésitez pas à me contacter."}
+      {text || tr.defaultContactText}
     </p>
 
     <div class="flex flex-wrap justify-center gap-6 relative z-10">
@@ -56,7 +57,7 @@ const { profile, title, text } = Astro.props;
                 d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
               />
             </svg>
-            Contactez-moi
+            {tr.contact}
           </a>
         )
       }

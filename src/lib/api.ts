@@ -1,3 +1,5 @@
+import type { Lang } from './i18n';
+
 const API_URL = import.meta.env.PAYLOAD_API_URL || 'http://localhost:3000/api';
 export const CMS_URL = API_URL.replace(/\/api$/, '');
 
@@ -15,6 +17,7 @@ export interface MediaItem {
     thumbnail?: MediaSize;
     card?: MediaSize;
     hero?: MediaSize;
+    square?: MediaSize;
   };
 }
 
@@ -54,6 +57,8 @@ export interface ProfileData {
   youtubeLink?: string;
   twitchLink?: string;
   cvFile?: MediaItem | null;
+  cvFileEn?: MediaItem | null;
+  skillsFile?: MediaItem | null;
 }
 
 export interface HomePageData {
@@ -65,6 +70,7 @@ export interface HomePageData {
   contactText?: string | null;
   profilePicture?: MediaItem | null;
   favicon?: MediaItem | null;
+  navLinks?: { label: string; url: string }[] | null;
   projectsTitle?: string;
   projectsSubtitle?: string;
   siteBackgroundImage?: MediaItem | null;
@@ -92,9 +98,9 @@ export interface AboutPageData {
 }
 
 /** Texte du badge de disponibilité (null = masqué), partagé par le Hero et le footer. */
-export function availabilityBadge(homePage: HomePageData | null): string | null {
+export function availabilityBadge(homePage: HomePageData | null, fallback: string): string | null {
   if (homePage?.showAvailabilityBadge === false) return null;
-  return homePage?.availabilityBadge || 'Disponible pour des opportunités de freelance';
+  return homePage?.availabilityBadge || fallback;
 }
 
 /** Props communes passées au Layout, dérivées de la Home Page. */
@@ -116,7 +122,7 @@ export function layoutPropsFromHome(homePage: HomePageData | null) {
  */
 export function getMediaUrl(
   media?: MediaItem | null,
-  preferredSize?: 'thumbnail' | 'card' | 'hero',
+  preferredSize?: 'thumbnail' | 'card' | 'hero' | 'square',
 ): string | null {
   if (!media?.url) return null;
   const relativeUrl =
@@ -176,4 +182,24 @@ export async function fetchHomePage(): Promise<HomePageData | null> {
 
 export async function fetchAboutPage(): Promise<AboutPageData | null> {
   return fetchFromCMS<AboutPageData | null>('/globals/about-page?depth=1', null);
+}
+
+const hasContent = (v: unknown): boolean => {
+  if (typeof v === 'string') return v.trim() !== '';
+  if (v && typeof v === 'object' && 'root' in v) {
+    // Rich text Lexical : vide s'il n'a aucun texte
+    return /"text":"\s*[^"\s]/.test(JSON.stringify(v));
+  }
+  // Fichiers (ex. cvFileEn) et autres valeurs : ce ne sont pas des traductions
+  return false;
+};
+
+/** En anglais, remplace chaque champ `x` par `xEn` quand celui-ci est rempli. */
+export function localize<T extends object | null>(doc: T, lang: Lang): T {
+  if (!doc || lang === 'fr') return doc;
+  const out: Record<string, unknown> = { ...doc };
+  for (const [key, value] of Object.entries(doc)) {
+    if (key.endsWith('En') && key.length > 2 && hasContent(value)) out[key.slice(0, -2)] = value;
+  }
+  return out as T;
 }

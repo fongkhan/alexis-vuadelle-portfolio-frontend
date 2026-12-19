@@ -1,17 +1,28 @@
 ---
 import SocialLinks from "./SocialLinks.astro";
-import type { ProfileData } from "../lib/api";
+import { getMediaUrl, type ProfileData } from "../lib/api";
+import { langOf, localePath, t } from "../lib/i18n";
 
 interface Props {
   headline: string;
   bio: string;
   profilePicture?: string | null;
   profile?: ProfileData | null;
-  cvUrl?: string | null;
   badge?: string | null;
 }
 
-const { headline, bio, profilePicture, profile, cvUrl, badge } = Astro.props;
+const { headline, bio, profilePicture, profile, badge } = Astro.props;
+const lang = langOf(Astro.currentLocale);
+const tr = t(lang);
+// CV principal dans la langue de la page (repli sur l'autre), l'autre en lien secondaire
+const cvFr = getMediaUrl(profile?.cvFile);
+const cvEn = getMediaUrl(profile?.cvFileEn);
+const cvUrl = lang === "en" ? cvEn || cvFr : cvFr || cvEn;
+const otherCv = lang === "en" ? cvFr : cvEn;
+const extraDocs = [
+  { label: tr.otherCv, url: otherCv !== cvUrl ? otherCv : null },
+  { label: tr.skillsFile, url: getMediaUrl(profile?.skillsFile) },
+].filter((d) => d.url);
 ---
 
 <section
@@ -54,16 +65,16 @@ const { headline, bio, profilePicture, profile, cvUrl, badge } = Astro.props;
       class="mt-4 flex flex-col sm:flex-row flex-wrap justify-center md:justify-start gap-4"
     >
       <a
-        href="#projects"
+        href={localePath(lang, "/#projects")}
         class="btn-shimmer px-6 py-4 bg-primary text-white rounded-full font-body font-medium transition-all hover:scale-105 active:scale-95 shadow-[0_0_25px_rgba(139,92,246,0.5)] text-center text-base"
       >
-        Découvrir mes projets
+        {tr.discoverProjects}
       </a>
       <a
-        href="#career"
+        href={localePath(lang, "/#career")}
         class="px-6 py-4 glass rounded-full font-body font-medium text-text transition-all hover:bg-slate-100 hover:scale-105 active:scale-95 border-2 border-transparent hover:border-primary/20 text-center text-base"
       >
-        À propos de moi
+        {tr.aboutMe}
       </a>
       {
         cvUrl && (
@@ -87,11 +98,29 @@ const { headline, bio, profilePicture, profile, cvUrl, badge } = Astro.props;
                 d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3"
               />
             </svg>
-            Télécharger mon CV
+            {tr.downloadCv}
           </a>
         )
       }
     </div>
+
+    {
+      extraDocs.length > 0 && (
+        <div class="mt-4 flex flex-wrap justify-center md:justify-start gap-x-6 gap-y-2 text-sm font-medium">
+          {extraDocs.map((d) => (
+            <a
+              href={d.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 text-primary hover:underline"
+            >
+              <span aria-hidden="true">↓</span>
+              {d.label}
+            </a>
+          ))}
+        </div>
+      )
+    }
 
     <div class="mt-6 flex items-center justify-center md:justify-start gap-6">
       <SocialLinks profile={profile} size="md" />
@@ -109,7 +138,7 @@ const { headline, bio, profilePicture, profile, cvUrl, badge } = Astro.props;
           <div class="relative w-52 h-52 sm:w-80 sm:h-80 lg:w-[450px] lg:h-[450px] rounded-[3rem] overflow-hidden glass shadow-2xl rotate-3 hover:rotate-0 transition-transform duration-500 border-8 border-white/50">
             <img
               src={profilePicture}
-              alt={profile?.name ? `Photo de ${profile.name}` : "Photo de profil"}
+              alt={profile?.name ? tr.photoOf(profile.name) : tr.profilePhoto}
               width="450"
               height="450"
               loading="eager"

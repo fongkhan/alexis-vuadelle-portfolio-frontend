@@ -1,6 +1,7 @@
 ---
 import ProjectCard from "./ProjectCard.astro";
 import type { Project } from "../lib/api";
+import { langOf, t } from "../lib/i18n";
 
 interface Props {
   projects: Project[];
@@ -9,6 +10,7 @@ interface Props {
 }
 
 const { projects, title, subtitle } = Astro.props;
+const tr = t(langOf(Astro.currentLocale));
 ---
 
 <section id="projects" class="section-container relative py-24 scroll-mt-32">
@@ -16,7 +18,7 @@ const { projects, title, subtitle } = Astro.props;
     <h2
       class="text-4xl md:text-5xl font-heading font-black tracking-tight text-text mb-4"
     >
-      {title || "Projets"}
+      {title || tr.projects}
     </h2>
     {
       subtitle && (
@@ -44,8 +46,7 @@ const { projects, title, subtitle } = Astro.props;
           data-animate="fade-up"
         >
           <p class="text-text-muted font-body">
-            Aucun projet trouvé. Connectez-vous à Payload CMS pour créer votre
-            premier projet!
+            {tr.noProjects}
           </p>
         </div>
       )

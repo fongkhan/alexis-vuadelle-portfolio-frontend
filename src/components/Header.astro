@@ -1,7 +1,16 @@
 ---
-import { fetchProfile } from "../lib/api";
+import { fetchHomePage, fetchProfile } from "../lib/api";
+import { alternatePath, langOf, localePath, t } from "../lib/i18n";
 
-const profile = await fetchProfile();
+const lang = langOf(Astro.currentLocale);
+const tr = t(lang);
+const otherLang = lang === "en" ? "fr" : "en";
+const switchHref = alternatePath(Astro.url.pathname)[otherLang];
+const [profile, homePage] = await Promise.all([fetchProfile(), fetchHomePage()]);
+const navLinks = (homePage?.navLinks ?? []).map((l) => ({
+  ...l,
+  external: /^https?:\/\//.test(l.url),
+}));
 const firstName = profile?.name?.split(" ")[0] || "Alexis";
 ---
 
@@ -12,40 +21,63 @@ const firstName = profile?.name?.split(" ")[0] || "Alexis";
 >
   <div class="flex items-center justify-between w-full gap-8 md:gap-16">
     <a
-      href="/"
+      href={localePath(lang, "/")}
       class="text-xl md:text-2xl font-bold tracking-tighter hover:opacity-80 transition-opacity whitespace-nowrap"
     >
       <span class="text-text">{firstName}</span><span class="text-primary">.dev</span>
     </a>
 
     <!-- Desktop Nav -->
-    <nav class="hidden md:flex gap-6 lg:gap-8 items-center" aria-label="Navigation principale">
+    <nav class="hidden md:flex gap-6 lg:gap-8 items-center" aria-label={tr.mainNav}>
       <a
-        href="/#home"
+        href={localePath(lang, "/#home")}
         data-nav-section="home"
         class="nav-link relative text-sm font-medium text-text-muted hover:text-text transition-colors whitespace-nowrap py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-primary after:rounded-full after:scale-x-0 after:origin-center after:transition-transform after:duration-300"
       >
-        Accueil
+        {tr.home}
       </a>
       <a
-        href="/#projects"
+        href={localePath(lang, "/#projects")}
         data-nav-section="projects"
         class="nav-link relative text-sm font-medium text-text-muted hover:text-text transition-colors whitespace-nowrap py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-primary after:rounded-full after:scale-x-0 after:origin-center after:transition-transform after:duration-300"
       >
-        Projets
+        {tr.projects}
       </a>
       <a
-        href="/#career"
+        href={localePath(lang, "/#career")}
         data-nav-section="career"
         class="nav-link relative text-sm font-medium text-text-muted hover:text-text transition-colors whitespace-nowrap py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-primary after:rounded-full after:scale-x-0 after:origin-center after:transition-transform after:duration-300"
       >
-        À propos
+        {tr.about}
       </a>
+      {
+        navLinks.map((l) => (
+          <a
+            href={l.url}
+            {...(l.external && { target: "_blank", rel: "noopener noreferrer" })}
+            class="relative text-sm font-medium text-text-muted hover:text-text transition-colors whitespace-nowrap py-1"
+          >
+            {l.label}
+            {l.external && <span class="sr-only"> {tr.newTab}</span>}
+          </a>
+        ))
+      }
       <a
-        href="/#contact"
+        href={localePath(lang, "/#contact")}
         class="btn-shimmer px-5 py-2.5 rounded-full bg-primary hover:bg-primary/90 text-white text-sm font-medium transition-all hover:scale-105 active:scale-95 shadow-[0_0_15px_rgba(139,92,246,0.3)] ml-2 whitespace-nowrap"
       >
-        Contactez-moi
+        {tr.contact}
+      </a>
+      <a
+        href={switchHref}
+        hreflang={otherLang}
+        lang={otherLang}
+        data-astro-reload
+        onclick={`localStorage.setItem('lang','${otherLang}')`}
+        aria-label={tr.switchLang}
+        class="text-xs font-semibold uppercase tracking-wider text-text-muted hover:text-primary border border-slate-200 rounded-full px-2.5 py-1 transition-colors"
+      >
+        {otherLang}
       </a>
     </nav>
 
@@ -54,7 +86,7 @@ const firstName = profile?.name?.split(" ")[0] || "Alexis";
       id="mobile-menu-btn"
       type="button"
       class="md:hidden text-text p-2 -mr-2 focus:outline-none"
-      aria-label="Ouvrir le menu de navigation"
+      aria-label={tr.openMenu}
       aria-expanded="false"
       aria-controls="mobile-menu"
     >
@@ -68,13 +100,34 @@ const firstName = profile?.name?.split(" ")[0] || "Alexis";
   <!-- Mobile Dropdown Nav -->
   <nav
     id="mobile-menu"
-    aria-label="Menu mobile"
+    aria-label={tr.mobileMenu}
     class="hidden flex-col gap-6 w-full pt-6 pb-4 md:hidden border-t border-slate-200/50 mt-4 text-center"
   >
-    <a href="/#home" class="mobile-link text-base font-medium text-text-muted hover:text-text transition-colors block">Accueil</a>
-    <a href="/#projects" class="mobile-link text-base font-medium text-text-muted hover:text-text transition-colors block">Projets</a>
-    <a href="/#career" class="mobile-link text-base font-medium text-text-muted hover:text-text transition-colors block">À propos</a>
-    <a href="/#contact" class="mobile-link btn-shimmer mt-2 mx-auto max-w-fit px-8 py-3 rounded-full bg-primary text-white text-sm font-medium shadow-[0_0_15px_rgba(139,92,246,0.3)]">Contactez-moi</a>
+    <a href={localePath(lang, "/#home")} class="mobile-link text-base font-medium text-text-muted hover:text-text transition-colors block">{tr.home}</a>
+    <a href={localePath(lang, "/#projects")} class="mobile-link text-base font-medium text-text-muted hover:text-text transition-colors block">{tr.projects}</a>
+    <a href={localePath(lang, "/#career")} class="mobile-link text-base font-medium text-text-muted hover:text-text transition-colors block">{tr.about}</a>
+    {
+      navLinks.map((l) => (
+        <a
+          href={l.url}
+          {...(l.external && { target: "_blank", rel: "noopener noreferrer" })}
+          class="mobile-link text-base font-medium text-text-muted hover:text-text transition-colors block"
+        >
+          {l.label}
+        </a>
+      ))
+    }
+    <a href={localePath(lang, "/#contact")} class="mobile-link btn-shimmer mt-2 mx-auto max-w-fit px-8 py-3 rounded-full bg-primary text-white text-sm font-medium shadow-[0_0_15px_rgba(139,92,246,0.3)]">{tr.contact}</a>
+    <a
+      href={switchHref}
+      hreflang={otherLang}
+      lang={otherLang}
+      data-astro-reload
+      onclick={`localStorage.setItem('lang','${otherLang}')`}
+      class="mobile-link text-sm font-semibold uppercase tracking-wider text-text-muted hover:text-primary block"
+    >
+      {tr.switchLang}
+    </a>
   </nav>
 </header>
 

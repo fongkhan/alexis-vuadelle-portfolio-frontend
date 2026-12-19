@@ -7,6 +7,7 @@ interface Props {
   title: string;
   description?: string;
   metaImage?: string;
+  favicon?: string | null;
   backgroundImage?: string | null;
   enableParallax?: boolean;
   parallaxRate?: number;
@@ -20,6 +21,7 @@ const {
   title,
   description = "A portfolio showcasing development and side projects.",
   metaImage = "https://alexis-vuadelle.com/favicon.svg",
+  favicon,
   backgroundImage,
   enableParallax = false,
   parallaxRate = 20,
@@ -39,7 +41,7 @@ const overlayPercent = Math.min(Math.max(overlayOpacity, 0), 100) / 100;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {favicon ? <link rel="icon" href={favicon} /> : <link rel="icon" type="image/svg+xml" href="/favicon.svg" />}
     <meta name="generator" content={Astro.generator} />
 
     <!-- GEO Targeting for France -->

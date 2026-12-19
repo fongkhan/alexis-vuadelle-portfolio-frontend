@@ -70,7 +70,10 @@ const personJsonLd = profile?.name
     <Hero
       headline={homePage?.heroHeadline || tr.defaultHeadline}
       bio={homePage?.heroDescription || tr.defaultBio}
-      profilePicture={getMediaUrl(homePage?.profilePicture, "hero")}
+      profilePicture={getMediaUrl(
+        homePage?.profilePicture,
+        homePage?.profilePicture?.sizes?.square?.url ? "square" : "hero",
+      )}
       profile={profile}
       badge={availabilityBadge(homePage, tr.defaultBadge)}
     />

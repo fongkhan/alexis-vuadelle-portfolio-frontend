@@ -12,13 +12,15 @@ const homePage = await fetchHomePage();
   <main class="relative z-10 min-h-screen flex flex-col items-center justify-center text-center px-6">
     <p class="text-8xl font-heading font-black text-primary mb-4">404</p>
     <h1 class="text-3xl md:text-4xl font-heading font-bold text-text mb-4">Page introuvable</h1>
-    <p class="text-text-muted mb-8">Cette page n'existe pas ou a été déplacée.</p>
+    <p class="text-text-muted">Cette page n'existe pas ou a été déplacée.</p>
+    <p class="text-text-muted mb-8" lang="en">This page doesn't exist or has moved.</p>
     <a
       href="/"
       class="btn-shimmer px-6 py-3 rounded-full bg-primary text-white font-medium transition-all hover:scale-105"
     >
       Retour à l'accueil
     </a>
+    <a href="/en/" lang="en" class="mt-4 text-sm text-primary hover:underline">Back to the English site</a>
   </main>
   <Footer />
 </Layout>

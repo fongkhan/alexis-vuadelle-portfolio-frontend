@@ -15,12 +15,18 @@ import { langOf, localePath, t } from "../lib/i18n";
 interface Props {
   project: Project;
   homePage: HomePageData | null;
+  prev?: Project | null;
+  next?: Project | null;
 }
 
 const lang = langOf(Astro.currentLocale);
 const tr = t(lang);
 const project = localize(Astro.props.project, lang);
 const homePage = localize(Astro.props.homePage, lang);
+const neighbours = [
+  { label: tr.previous, p: localize(Astro.props.prev ?? null, lang), align: "text-left" },
+  { label: tr.next, p: localize(Astro.props.next ?? null, lang), align: "text-right sm:col-start-2" },
+].filter((n) => n.p);
 
 const htmlContent = renderLexicalHtml(project.content);
 const featuredImageUrl = getMediaUrl(project.featuredImage, "hero");
@@ -156,6 +162,19 @@ const missionMeta = [project.client, project.role, project.period].filter(Boolea
             ))}
           </div>
         </section>
+      )
+    }
+
+    {
+      neighbours.length > 0 && (
+        <nav class="mt-20 pt-8 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-4" aria-label={`${tr.previous} / ${tr.next}`}>
+          {neighbours.map(({ label, p, align }) => (
+            <a href={localePath(lang, `/projects/${p!.slug}`)} class={`group glass rounded-2xl p-5 ${align} hover:border-primary/40 transition-colors`}>
+              <span class="block text-xs uppercase tracking-wider text-text-muted">{label}</span>
+              <span class="block mt-1 font-heading font-bold text-text group-hover:text-primary transition-colors">{p!.title}</span>
+            </a>
+          ))}
+        </nav>
       )
     }
   </main>

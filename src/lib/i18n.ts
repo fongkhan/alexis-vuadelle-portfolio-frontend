@@ -47,6 +47,8 @@ const ui = {
     backToProjects: 'Retour aux projets',
     liveDemo: 'Voir en ligne',
     gallery: 'Galerie',
+    previous: 'Projet précédent',
+    next: 'Projet suivant',
   },
   en: {
     home: 'Home',
@@ -81,6 +83,8 @@ const ui = {
     backToProjects: 'Back to projects',
     liveDemo: 'Live demo',
     gallery: 'Gallery',
+    previous: 'Previous project',
+    next: 'Next project',
   },
 } as const;
 

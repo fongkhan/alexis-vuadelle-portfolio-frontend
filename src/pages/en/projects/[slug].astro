@@ -4,10 +4,13 @@ import { fetchHomePage, fetchProjects } from "../../../lib/api";
 
 export async function getStaticPaths() {
   const [projects, homePage] = await Promise.all([fetchProjects(), fetchHomePage()]);
-  return projects.map((project) => ({ params: { slug: project.slug }, props: { project, homePage } }));
+  return projects.map((project, i) => ({
+    params: { slug: project.slug },
+    props: { project, homePage, prev: projects[i - 1] ?? null, next: projects[i + 1] ?? null },
+  }));
 }
 
-const { project, homePage } = Astro.props;
+const { project, homePage, prev, next } = Astro.props;
 ---
 
-<Project project={project} homePage={homePage} />
+<Project project={project} homePage={homePage} prev={prev} next={next} />

@@ -17,6 +17,7 @@ export interface MediaItem {
     thumbnail?: MediaSize;
     card?: MediaSize;
     hero?: MediaSize;
+    square?: MediaSize;
   };
 }
 
@@ -121,7 +122,7 @@ export function layoutPropsFromHome(homePage: HomePageData | null) {
  */
 export function getMediaUrl(
   media?: MediaItem | null,
-  preferredSize?: 'thumbnail' | 'card' | 'hero',
+  preferredSize?: 'thumbnail' | 'card' | 'hero' | 'square',
 ): string | null {
   if (!media?.url) return null;
   const relativeUrl =

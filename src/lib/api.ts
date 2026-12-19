@@ -64,6 +64,7 @@ export interface HomePageData {
   contactTitle?: string | null;
   contactText?: string | null;
   profilePicture?: MediaItem | null;
+  favicon?: MediaItem | null;
   projectsTitle?: string;
   projectsSubtitle?: string;
   siteBackgroundImage?: MediaItem | null;
@@ -99,6 +100,7 @@ export function availabilityBadge(homePage: HomePageData | null): string | null 
 /** Props communes passées au Layout, dérivées de la Home Page. */
 export function layoutPropsFromHome(homePage: HomePageData | null) {
   return {
+    favicon: getMediaUrl(homePage?.favicon),
     backgroundImage: getMediaUrl(homePage?.siteBackgroundImage, 'hero'),
     enableParallax: homePage?.siteEnableParallax ?? false,
     parallaxRate: homePage?.siteParallaxRate ?? 20,

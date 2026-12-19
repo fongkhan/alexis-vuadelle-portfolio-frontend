@@ -13,6 +13,7 @@ import {
   fetchAboutPage,
   getMediaUrl,
   layoutPropsFromHome,
+  availabilityBadge,
 } from "../lib/api";
 import { renderLexicalHtml } from "../lib/lexicalRender";
 
@@ -32,7 +33,7 @@ const parsedAboutHtml =
 // Extract SEO fields from Payload SEO plugin
 const seoTitle =
   homePage?.meta?.title ||
-  (profile?.name ? `${profile.name} - Portfolio` : "Portfolio");
+  (profile?.name ? `${profile.name} - ${profile.jobTitle || "Portfolio"}` : "Portfolio");
 const seoDescription = homePage?.meta?.description || homePage?.heroDescription;
 const seoImage = getMediaUrl(homePage?.meta?.image) ?? undefined;
 ---
@@ -54,9 +55,7 @@ const seoImage = getMediaUrl(homePage?.meta?.image) ?? undefined;
       profilePicture={getMediaUrl(homePage?.profilePicture, "hero")}
       profile={profile}
       cvUrl={getMediaUrl(profile?.cvFile)}
-      badge={homePage?.showAvailabilityBadge === false
-        ? null
-        : homePage?.availabilityBadge || "Disponible pour des opportunités de freelance"}
+      badge={availabilityBadge(homePage)}
     />
 
     <!-- 2. Projects Section -->
@@ -78,7 +77,7 @@ const seoImage = getMediaUrl(homePage?.meta?.image) ?? undefined;
     />
 
     <!-- 4. Contact Section -->
-    <ContactSection profile={profile} />
+    <ContactSection profile={profile} title={homePage?.contactTitle} text={homePage?.contactText} />
   </main>
 
   <Footer />

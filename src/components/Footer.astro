@@ -1,16 +1,27 @@
+---
+import { availabilityBadge, fetchHomePage, fetchProfile } from "../lib/api";
+
+const [profile, homePage] = await Promise.all([fetchProfile(), fetchHomePage()]);
+const badge = availabilityBadge(homePage);
+const subtitle = [profile?.jobTitle, profile?.location].filter(Boolean).join(" · ");
+---
+
 <footer class="border-t border-slate-200/60 bg-surface/30 mt-32 py-12">
   <div
     class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6"
   >
-    <div class="flex items-center gap-2">
-      <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
-      <span class="text-sm text-text-muted"
-        >Disponible pour les opportunités de freelance</span
-      >
-    </div>
+    {
+      badge && (
+        <div class="flex items-center gap-2">
+          <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+          <span class="text-sm text-text-muted">{badge}</span>
+        </div>
+      )
+    }
 
-    <p class="text-sm text-text-muted">
-      &copy; {new Date().getFullYear()} Alexis Vuadelle
+    <p class="text-sm text-text-muted md:ml-auto text-center md:text-right">
+      &copy; {new Date().getFullYear()} {profile?.name || "Alexis Vuadelle"}
+      {subtitle && <span class="block md:inline md:ml-2">— {subtitle}</span>}
     </p>
   </div>
 </footer>

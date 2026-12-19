@@ -24,7 +24,11 @@ export interface Project {
   slug: string;
   type?: 'project' | 'mission' | null;
   client?: string | null;
+  role?: string | null;
   period?: string | null;
+  featured?: boolean | null;
+  hidden?: boolean | null;
+  gallery?: MediaItem[] | null;
   summary?: string | null;
   order?: number | null;
   featuredImage?: MediaItem | null;
@@ -42,6 +46,8 @@ export interface Project {
 
 export interface ProfileData {
   name?: string;
+  jobTitle?: string | null;
+  location?: string | null;
   email?: string;
   githubLink?: string;
   linkedinLink?: string;
@@ -55,6 +61,8 @@ export interface HomePageData {
   heroDescription?: string;
   showAvailabilityBadge?: boolean | null;
   availabilityBadge?: string | null;
+  contactTitle?: string | null;
+  contactText?: string | null;
   profilePicture?: MediaItem | null;
   projectsTitle?: string;
   projectsSubtitle?: string;
@@ -80,6 +88,12 @@ export interface AboutPageData {
   enableParallax?: boolean;
   parallaxRate?: number;
   backgroundOverlayOpacity?: number;
+}
+
+/** Texte du badge de disponibilité (null = masqué), partagé par le Hero et le footer. */
+export function availabilityBadge(homePage: HomePageData | null): string | null {
+  if (homePage?.showAvailabilityBadge === false) return null;
+  return homePage?.availabilityBadge || 'Disponible pour des opportunités de freelance';
 }
 
 /** Props communes passées au Layout, dérivées de la Home Page. */
@@ -141,10 +155,13 @@ async function fetchFromCMS<T>(endpoint: string, fallback: T): Promise<T> {
 
 export async function fetchProjects(): Promise<Project[]> {
   const data = await fetchFromCMS<{ docs?: Project[] }>(
-    '/projects?depth=1&sort=order',
+    '/projects?depth=1&sort=order&limit=0',
     { docs: [] },
   );
-  return data.docs || [];
+  // Projets masqués exclus (pas de page générée) ; mis en avant d'abord, sinon ordre du CMS
+  return (data.docs || [])
+    .filter((p) => !p.hidden)
+    .sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
 }
 
 export async function fetchProfile(): Promise<ProfileData | null> {

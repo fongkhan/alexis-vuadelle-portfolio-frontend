@@ -6,10 +6,10 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const { title, slug, techStack, featuredImage, summary, client, period } = project;
+const { title, slug, techStack, featuredImage, summary, client, role, period } = project;
 const imageDisplayMode = project.imageDisplayMode ?? "cover";
 const isMission = project.type === "mission";
-const missionMeta = [client, period].filter(Boolean).join(" · ");
+const missionMeta = [client, role, period].filter(Boolean).join(" · ");
 
 const imgUrl = getMediaUrl(featuredImage, "card");
 ---

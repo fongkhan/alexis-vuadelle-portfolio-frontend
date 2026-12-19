@@ -35,7 +35,23 @@ const seoTitle =
   homePage?.meta?.title ||
   (profile?.name ? `${profile.name} - ${profile.jobTitle || "Portfolio"}` : "Portfolio");
 const seoDescription = homePage?.meta?.description || homePage?.heroDescription;
-const seoImage = getMediaUrl(homePage?.meta?.image) ?? undefined;
+const seoImage =
+  getMediaUrl(homePage?.meta?.image) ?? getMediaUrl(homePage?.profilePicture, "card") ?? undefined;
+
+// Données structurées (schema.org Person) pour les moteurs de recherche
+const personJsonLd = profile?.name
+  ? JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Person",
+      name: profile.name,
+      url: "https://alexis-vuadelle.com",
+      ...(profile.jobTitle && { jobTitle: profile.jobTitle }),
+      ...(profile.location && {
+        address: { "@type": "PostalAddress", addressLocality: profile.location },
+      }),
+      sameAs: [profile.githubLink, profile.linkedinLink, profile.youtubeLink, profile.twitchLink].filter(Boolean),
+    }).replace(/</g, "\\u003c")
+  : null;
 ---
 
 <Layout
@@ -81,4 +97,5 @@ const seoImage = getMediaUrl(homePage?.meta?.image) ?? undefined;
   </main>
 
   <Footer />
+  {personJsonLd && <script type="application/ld+json" set:html={personJsonLd} />}
 </Layout>

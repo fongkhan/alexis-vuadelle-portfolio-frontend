@@ -35,9 +35,10 @@ const parsedAboutHtml =
 
 // Extract SEO fields from Payload SEO plugin
 const seoTitle =
-  homePage?.meta?.title ||
+  (lang === "fr" && homePage?.meta?.title) ||
   (profile?.name ? `${profile.name} - ${profile.jobTitle || "Portfolio"}` : "Portfolio");
-const seoDescription = homePage?.meta?.description || homePage?.heroDescription;
+// Les métadonnées SEO du CMS sont en français : en anglais, on repart des textes traduits
+const seoDescription = (lang === "fr" && homePage?.meta?.description) || homePage?.heroDescription;
 const seoImage =
   getMediaUrl(homePage?.meta?.image) ?? getMediaUrl(homePage?.profilePicture, "card") ?? undefined;
 

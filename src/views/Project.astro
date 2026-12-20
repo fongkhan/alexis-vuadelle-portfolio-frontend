@@ -35,8 +35,8 @@ const missionMeta = [project.client, project.role, project.period].filter(Boolea
 ---
 
 <Layout
-  title={project.meta?.title || `${project.title} - Portfolio`}
-  description={project.meta?.description || project.summary || undefined}
+  title={(lang === "fr" && project.meta?.title) || `${project.title} - Portfolio`}
+  description={(lang === "fr" && project.meta?.description) || project.summary || undefined}
   metaImage={getMediaUrl(project.meta?.image) || featuredImageUrl || undefined}
   {...layoutPropsFromHome(homePage)}
 >

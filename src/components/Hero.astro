@@ -14,15 +14,11 @@ interface Props {
 const { headline, bio, profilePicture, profile, badge } = Astro.props;
 const lang = langOf(Astro.currentLocale);
 const tr = t(lang);
-// CV principal dans la langue de la page (repli sur l'autre), l'autre en lien secondaire
+// CV dans la langue de la page (repli sur l'autre langue s'il manque)
 const cvFr = getMediaUrl(profile?.cvFile);
 const cvEn = getMediaUrl(profile?.cvFileEn);
 const cvUrl = lang === "en" ? cvEn || cvFr : cvFr || cvEn;
-const otherCv = lang === "en" ? cvFr : cvEn;
-const extraDocs = [
-  { label: tr.otherCv, url: otherCv !== cvUrl ? otherCv : null },
-  { label: tr.skillsFile, url: getMediaUrl(profile?.skillsFile) },
-].filter((d) => d.url);
+const extraDocs = [{ label: tr.skillsFile, url: getMediaUrl(profile?.skillsFile) }].filter((d) => d.url);
 ---
 
 <section

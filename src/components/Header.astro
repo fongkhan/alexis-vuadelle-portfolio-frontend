@@ -24,11 +24,11 @@ const logoUrl = getMediaUrl(homePage?.logo);
   <div class="flex items-center justify-between w-full gap-8 md:gap-16">
     <a
       href={localePath(lang, "/")}
-      class="text-xl md:text-2xl font-bold tracking-tighter hover:opacity-80 transition-opacity whitespace-nowrap"
+      class="shrink-0 text-xl md:text-2xl font-bold tracking-tighter hover:opacity-80 transition-opacity whitespace-nowrap"
     >
       {
         logoUrl ? (
-          <img src={logoUrl} alt={profile?.name || firstName} class="h-8 md:h-9 w-auto" />
+          <img src={logoUrl} alt={profile?.name || firstName} class="h-8 md:h-9 w-auto max-w-[55vw] md:max-w-[240px] object-contain object-left" />
         ) : (
           <>
             <span class="text-text">{firstName}</span><span class="text-primary">.dev</span>
